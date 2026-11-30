@@ -1,4 +1,32 @@
 {
   "$comment": "Geprüfte Ausnahmen für npm run check:regression. Jeder Eintrag erlaubt für genau eine Prozessdatei den exakten Rückgang der Abdeckung je Locale (von → auf). Feld-Verluste und Beleg-Erosion deckt er nie ab. Nach dem Merge greift der Eintrag nicht mehr und kann entfernt werden. Änderungen an dieser Datei brauchen ein CODEOWNERS-Review. Logik: scripts/lib/regression-ausnahmen.mjs",
-  "ausnahmen": []
+  "ausnahmen": [
+    {
+      "datei": "data/prozesse/zh/umzug-melden.json",
+      "abdeckung": {
+        "de": {
+          "von": 93,
+          "auf": 92
+        },
+        "en": {
+          "von": 89,
+          "auf": 88
+        },
+        "fr": {
+          "von": 84,
+          "auf": 83
+        },
+        "it": {
+          "von": 84,
+          "auf": 83
+        },
+        "ls": {
+          "von": 93,
+          "auf": 92
+        }
+      },
+      "begruendung": "Schritt 18: Die Wegzug-Seite nennt für den Wegzug ins Ausland und das Ende des Wochenaufenthalts heute ein Online-Formular und keine unterschriebene Abmeldeerklärung mehr (vom Maintainer an der Quelle geprüft, 2026-11-30). Das Dokument «Abmeldeerklärung, vollständig ausgefüllt und unterschrieben» entfällt darum in allen fünf Locales; kein Übersetzungsverlust, sondern ein veralteter Inhalt.",
+      "pr": 399
+    }
+  ]
 }

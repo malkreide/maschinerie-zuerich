@@ -824,24 +824,12 @@
         }
       ],
       "label": {
-        "de": "Abmeldeerklärung über das Kontaktformular einreichen",
-        "en": "Submit the deregistration form via the contact form",
-        "fr": "Remettre la déclaration de départ via le formulaire de contact",
-        "it": "Inoltrare la dichiarazione di partenza tramite il modulo di contatto",
-        "ls": "Ein Formular ausfüllen und schicken"
-      },
-      "documents": [
-        {
-          "label": {
-            "de": "Abmeldeerklärung, vollständig ausgefüllt und unterschrieben",
-            "en": "Deregistration form, fully completed and signed",
-            "fr": "Déclaration de départ, entièrement remplie et signée",
-            "it": "Dichiarazione di partenza, compilata integralmente e firmata",
-            "ls": "Abmelde-Erklärung: ganz ausgefüllt und unterschrieben"
-          },
-          "required": true
-        }
-      ]
+        "de": "Abmeldung über das Online-Formular einreichen",
+        "en": "Submit the deregistration via the online form",
+        "fr": "Annoncer le départ via le formulaire en ligne",
+        "it": "Annunciare la partenza tramite il modulo online",
+        "ls": "Im Internet ein Formular ausfüllen und schicken"
+      }
     },
     {
       "step_id": 19,
@@ -1121,7 +1109,7 @@
   },
   "meta": {
     "erstellt": "2026-06-06",
-    "aktualisiert": "2026-11-22",
+    "aktualisiert": "2026-11-30",
     "maintainer": "malkreide",
     "lizenz": "CC-BY-4.0",
     "herkunft": {
