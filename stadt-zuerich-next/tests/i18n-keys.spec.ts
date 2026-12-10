@@ -83,7 +83,12 @@ for (const [locale, m] of Object.entries({ de, en, fr, it, ls })) {
     for (const name of [tb.radial, tb.force, tb.resetLabel, tb.fitLabel]) {
       await expect(leiste.getByRole('button', { name, exact: true })).toBeVisible();
     }
-    for (const gruppe of [tb.groupLayout, tb.groupView, tb.groupExport]) {
+    for (const gruppe of [tb.groupLayout, tb.groupView]) {
+      await expect(leiste.getByRole('group', { name: gruppe, exact: true })).toBeVisible();
+    }
+    // Klima, Diversity und Export stehen im Menü «Mehr».
+    await leiste.getByRole('button', { name: tb.more, exact: true }).click();
+    for (const gruppe of [tb.groupClimate, tb.groupDiversity, tb.groupExport]) {
       await expect(leiste.getByRole('group', { name: gruppe, exact: true })).toBeVisible();
     }
   });
