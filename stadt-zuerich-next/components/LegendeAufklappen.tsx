@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
-// Legende des Organigramms unter 1200 px Breite (Legend.tsx): eingeklappt als
-// Knopf unten links. Aufgeklappt war sie früher immer, rund 340 px hoch, und
-// lag in kleinen Fenstern über den Departementen links im Ring.
+// Legende des Organigramms (Legend.tsx): eingeklappt als Knopf unten links.
+// Aufgeklappt war sie früher immer, rund 340 px hoch, und lag über den
+// Departementen links im Ring, in kleinen wie in breiten Fenstern.
 //
 // Aufgeklappt liegt der Inhalt absolut über dem Knopf. So misst die
 // Einpassung des Organigramms (GraphView, data-organigramm-rand am <aside>)

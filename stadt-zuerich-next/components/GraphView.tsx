@@ -436,7 +436,7 @@ function Toolbar({
       ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)] border-[var(--color-accent)]'
       : 'bg-transparent text-[var(--color-ink)] border-[var(--color-line)] hover:bg-[var(--color-bg)]');
 
-  // Menü «Mehr» (nur unter 1200 px sichtbar, siehe unten): Aufklappen nach
+  // Menü «Mehr» (Klima, Diversity, Export; siehe unten): Aufklappen nach
   // dem Disclosure-Muster. Es schliesst mit Escape und mit einem Klick
   // ausserhalb; ein Knopf darin lässt es offen, damit der Fokus nicht ins
   // Leere fällt und Schalter (Klima, Diversity) ihren Zustand zeigen.
@@ -481,21 +481,22 @@ function Toolbar({
     </>
   );
 
-  // Ab 1200 px (min-[75rem], wie Legend und BudgetSummary) wie gewohnt eine
-  // Spalte oben rechts: Layout, Ansicht, dann Klima, Diversity und Export.
+  // Eine Zeile oben rechts neben dem Suchfeld: Layout, ab 1024 px (lg)
+  // Ansicht, und der Knopf «Mehr». Er klappt Klima, Diversity und Export
+  // auf, unter 1024 px samt Ansicht (sonst reicht die Zeile neben dem
+  // Suchfeld nicht, in Leichter Sprache erst ab ~980 px). Die Knöpfe der
+  // Ansicht stehen dafür zweimal im DOM, sichtbar ist je Breite genau einer.
   //
-  // Darunter lag diese Spalte über den Departementen rechts im Ring. Dort
-  // ist sie eine Zeile neben dem Suchfeld: Layout, ab 1024 px (lg) Ansicht,
-  // und der Knopf «Mehr». Er klappt die restliche Spalte auf, unter 1024 px
-  // samt Ansicht (sonst reicht die Zeile neben dem Suchfeld nicht, in
-  // Leichter Sprache erst ab ~980 px). Die Knöpfe der Ansicht stehen dafür
-  // zweimal im DOM, sichtbar ist je Breite genau einer.
+  // Bis 2026-12 standen alle Gruppen als Spalte oben rechts, unter 1200 px
+  // schon als Zeile. Die Spalte lag auch in breiten Fenstern über den
+  // Departementen rechts im Ring (1200×1080, in Leichter Sprache auch
+  // 1280×1080).
   //
   // data-organigramm-rand: Die Einpassung hält die Zeile frei (bedienelemente
   // unten). Das aufgeklappte Menü liegt absolut darunter und zählt nicht.
   return (
     <div role="toolbar" aria-label={t('label')} data-organigramm-rand=""
-         className="fixed top-[124px] sm:top-[64px] right-3 z-[9] flex flex-row min-[75rem]:flex-col gap-1.5 items-start min-[75rem]:items-end pointer-events-none [&>*]:pointer-events-auto">
+         className="fixed top-[124px] sm:top-[64px] right-3 z-[9] flex flex-row gap-1.5 items-start pointer-events-none [&>*]:pointer-events-auto">
       <div role="group" aria-label={t('groupLayout')}
            className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
         <button className={btn(layout === 'radial')} aria-pressed={layout === 'radial'}
@@ -508,9 +509,8 @@ function Toolbar({
         {ansicht}
       </div>
 
-      {/* Ab 1200 px «contents»: Knopf weg, Spalte steht direkt in der Leiste. */}
-      <div ref={mehrRef} className="relative min-[75rem]:contents">
-        <div className="flex bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:hidden">
+      <div ref={mehrRef} className="relative">
+        <div className="flex bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
           <button ref={mehrKnopfRef} type="button" className={btn(false)}
                   aria-expanded={mehrOffen} aria-controls={mehrId}
                   onClick={() => setMehrOffen((o) => !o)}>
@@ -518,14 +518,14 @@ function Toolbar({
           </button>
         </div>
         <div id={mehrId}
-             className={`${mehrOffen ? 'flex' : 'hidden'} absolute right-0 top-full mt-1.5 w-max max-w-[calc(100vw-24px)] flex-col items-end gap-1.5 min-[75rem]:contents`}>
+             className={`${mehrOffen ? 'flex' : 'hidden'} absolute right-0 top-full mt-1.5 w-max max-w-[calc(100vw-24px)] flex-col items-end gap-1.5`}>
           <div role="group" aria-label={t('groupView')}
                className="flex lg:hidden gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
             {ansicht}
           </div>
 
           {onChangeKlimaModus && (
-            <div role="group" aria-label={t('groupClimate')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:mt-2">
+            <div role="group" aria-label={t('groupClimate')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
               <button
                 className={btn(klimaModus ?? false)}
                 onClick={() => {
@@ -541,7 +541,7 @@ function Toolbar({
           )}
 
           {onChangeDiversityModus && (
-            <div role="group" aria-label={t('groupDiversity')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:mt-2">
+            <div role="group" aria-label={t('groupDiversity')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
               <button
                 className={btn(diversityModus ?? false)}
                 onClick={() => {
@@ -556,7 +556,7 @@ function Toolbar({
             </div>
           )}
 
-          <div role="group" aria-label={t('groupExport')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:mt-2">
+          <div role="group" aria-label={t('groupExport')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
             <button className={btn(false)} onClick={onExportCSV} aria-label={labelExportCSV}>
               {labelExportCSV}
             </button>
