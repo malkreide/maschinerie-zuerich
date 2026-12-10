@@ -49,18 +49,24 @@ export default function BudgetSummary({
       // schluckt; die Inhalte bleiben aber selektierbar (text-Auswahl).
       //
       // Position: Die Startseite rendert das Banner nur ab 640px (Container
-      // «hidden sm:block» in page.tsx). Oben mittig liegt es zwischen Suchfeld
-      // (links, bis 332px) und Werkzeugleiste (rechts). Erst ab 1200px ist dort
-      // in allen Sprachen Platz (längste Variante: ls mit ausgeschriebenen
-      // Einheiten, 520px breit; bei 1200px beginnt sie bei x=340). Darunter
-      // lag es unter dem Suchfeld und bis 768px in der Werkzeugleiste. Darum
-      // unter 1200px links unter dem Suchfeld (top-unter-suche), schmal und
-      // mehrzeilig; die Legende beginnt dort erst darunter (Legend.tsx).
-      // Umbruchpunkt als min-[75rem] (= 1200px) in rem: Mit px sortiert
-      // Tailwind die Media Query vor sm (40rem), und sm:-Klassen gewinnen.
+      // «hidden sm:block» in page.tsx). Ab 1200px liegt es oben mittig
+      // zwischen Suchfeld (links, bis 332px) und Werkzeugleiste (rechts):
+      // Erst dort ist in allen Sprachen Platz (längste Variante: ls mit
+      // ausgeschriebenen Einheiten, 520px breit; bei 1200px beginnt sie bei
+      // x=340). Umbruchpunkt als min-[75rem] (= 1200px) in rem: Mit px
+      // sortiert Tailwind die Media Query vor sm (40rem), und sm:-Klassen
+      // gewinnen.
+      //
+      // Darunter stand es bis 2026-12 links unter dem Suchfeld (116–182px)
+      // und lag in schmalen Fenstern über dem Schul- und Sportdepartement.
+      // Jetzt steht es unten links neben dem Legenden-Knopf (Wrapper in
+      // page.tsx), statisch in dessen Zeile; mehrzeilig, wenn der Platz nicht
+      // reicht. data-organigramm-rand: Die Einpassung des Organigramms
+      // (GraphView) hält es frei.
       role="complementary"
       aria-label={t('ariaLabel')}
-      className="fixed left-3 top-unter-suche max-w-[236px] flex-wrap justify-start gap-x-3 gap-y-0.5 rounded-lg min-[75rem]:left-1/2 min-[75rem]:top-[64px] min-[75rem]:-translate-x-1/2 min-[75rem]:max-w-[90vw] min-[75rem]:flex-nowrap min-[75rem]:justify-center min-[75rem]:gap-3 min-[75rem]:rounded-full z-[8] pointer-events-none flex items-center px-3.5 py-1.5 bg-[var(--color-panel)]/90 backdrop-blur-sm border border-[var(--color-line)] shadow text-[11px]"
+      data-organigramm-rand=""
+      className="relative min-w-0 flex-wrap justify-start gap-x-3 gap-y-0.5 rounded-lg min-[75rem]:fixed min-[75rem]:left-1/2 min-[75rem]:top-[64px] min-[75rem]:-translate-x-1/2 min-[75rem]:max-w-[90vw] min-[75rem]:flex-nowrap min-[75rem]:justify-center min-[75rem]:gap-3 min-[75rem]:rounded-full z-[8] pointer-events-none flex items-center px-3.5 py-1.5 bg-[var(--color-panel)]/90 backdrop-blur-sm border border-[var(--color-line)] shadow text-[11px]"
     >
       <span className="text-[var(--color-mute)] uppercase tracking-wider font-semibold whitespace-nowrap">
         {sampleJahr ? t('eyebrowYear', { jahr: sampleJahr }) : t('eyebrow')}
@@ -86,7 +92,7 @@ function Stat({
   title: string;
 }) {
   return (
-    // flex-wrap: Im schmalen Banner (unter 1200px) bricht die Pro-Kopf-Zahl
+    // flex-wrap: Reicht unter 1200px die Breite nicht, bricht die Pro-Kopf-Zahl
     // als Ganzes auf eine eigene Zeile um; die Teile selbst bleiben einzeilig.
     <span title={title} className="flex flex-wrap min-[75rem]:flex-nowrap items-baseline gap-x-1.5 whitespace-nowrap">
       <span className="text-[var(--color-mute)]">{label}</span>

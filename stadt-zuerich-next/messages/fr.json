@@ -318,6 +318,7 @@
     "committee": "Comité / Commission",
     "aufsicht": "Surveillance sans subordination",
     "markerInfoLabel": "Expliquer le marqueur",
+    "toggle": "Légende",
     "konfliktInfo": "La surveillance parlementaire (RPK) relève d’un autre département que le rattachement organisationnel.",
     "aufsichtInfo": "Cette entité est surveillée mais n’est directement subordonnée à aucun département."
   },

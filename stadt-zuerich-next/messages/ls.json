@@ -318,6 +318,7 @@
     "committee": "Ausschuss / Kommission",
     "aufsicht": "Aufsicht, aber nicht unterstellt",
     "markerInfoLabel": "Zeichen erklären",
+    "toggle": "Erklärung zum Bild",
     "konfliktInfo": "Die Kontrolle im Parlament und die Zuordnung passen nicht zusammen.",
     "aufsichtInfo": "Jemand kontrolliert diese Stelle. Aber sie gehört zu keinem Departement."
   },
