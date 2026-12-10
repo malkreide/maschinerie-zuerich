@@ -733,12 +733,12 @@ function radialFrame(cy: Core): { w: number; h: number } {
   return { w: w / z1, h: h / z1 };
 }
 
-// Ab 1200 px Breite (min-[75rem] in Legend, BudgetSummary und Toolbar) stehen
-// die Bedienelemente wie gewohnt, und das Startbild ist das von #366: Dort
-// bleibt die Einpassung unangetastet. Darunter stehen sie kompakt oben und
-// unten am Rand; liegt der Ring mit der gewohnten Einpassung trotzdem unter
-// einem von ihnen, passt einpassenUmBedienelemente ihn frei ein.
-const BREIT = '(min-width: 75rem)';
+// Die Bedienelemente stehen kompakt oben und unten am Rand. Meist liegt der
+// Ring mit der gewohnten Einpassung (cy.fit mit RADIAL_PADDING, Startbild
+// von #366) frei zwischen ihnen, dann bleibt es dabei. Nur wenn ein Knoten
+// unter einem von ihnen läge, passt einpassenUmBedienelemente ihn frei ein.
+// Bis 2026-12 galt das nur unter 1200 px; darüber standen Legende und
+// Knopfspalte offen und lagen bei vielen Fenstergrössen über dem Ring.
 
 // Bedienelemente über der Zeichenfläche, in deren Koordinaten: alles mit
 // data-organigramm-rand (Werkzeugleiste, Legende, Budget-Box) und das
@@ -765,10 +765,10 @@ function bedienelemente(host: HTMLElement): Rechteck[] {
   return rahmen.map((r) => ({ x1: r.x1 - h.left, y1: r.y1 - h.top, x2: r.x2 - h.left, y2: r.y2 - h.top }));
 }
 
-// Freie Ansicht für die jetzigen Positionen, oder null: breites Fenster, oder
-// die gewohnte Einpassung (cy.fit mit RADIAL_PADDING) verdeckt nichts.
+// Freie Ansicht für die jetzigen Positionen, oder null: Die gewohnte
+// Einpassung (cy.fit mit RADIAL_PADDING) verdeckt nichts.
 function freieAnsicht(cy: Core, host: HTMLElement): Ansicht | null {
-  if (window.matchMedia(BREIT).matches || cy.nodes().empty()) return null;
+  if (cy.nodes().empty()) return null;
   const a = einpassenUmBedienelemente({
     knoten: cy.nodes().map((n) => n.boundingBox()),
     bb: cy.elements().boundingBox(),
@@ -784,7 +784,6 @@ function freieAnsicht(cy: Core, host: HTMLElement): Ansicht | null {
 // Probelauf wie in radialFrame, Positionen im selben Tick zurückgesetzt.
 // breadthfirst ist deterministisch, der echte Lauf endet genau dort.
 function freieAnsichtNachLayout(cy: Core, host: HTMLElement, optionen: LayoutOptions): Ansicht | null {
-  if (window.matchMedia(BREIT).matches) return null;
   const saved = cy.nodes().map((n) => [n, { ...n.position() }] as const);
   cy.layout({ ...optionen, animate: false, fit: false } as LayoutOptions).run();
   const ansicht = freieAnsicht(cy, host);
