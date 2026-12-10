@@ -414,3 +414,32 @@ test.describe('mobile viewport', () => {
     expect(blocking, `${blocking.length} serious/critical a11y-Verstösse auf /de (mobile)`).toEqual([]);
   });
 });
+
+// Kompakte Bedienelemente des Organigramms (unter 1200 px): Werkzeugleiste
+// mit Menü «Mehr», Legende als Knopf. Aufgeklappt sind beide neu im DOM
+// sichtbar und werden von den Routen-Läufen oben (1280×720, zugeklappt) nicht
+// erfasst. Darum hier je einmal mit beiden offen, in Deutsch und Leichter
+// Sprache (organigramm-verdeckung.spec.ts prüft Bedienung und Lage).
+test.describe('Organigramm, kompakte Bedienelemente (800×600)', () => {
+  test.use({ viewport: { width: 800, height: 600 } });
+
+  for (const [route, mehr, legende] of [
+    ['/de', 'Mehr', 'Legende'],
+    ['/ls', 'Mehr', 'Erklärung zum Bild'],
+  ] as const) {
+    test(`a11y: ${route} (Menü «Mehr» und Legende offen)`, async ({ page }) => {
+      await page.addInitScript(() => {
+        try { localStorage.setItem('mog-tour-seen', 'true'); } catch { /* privat */ }
+      });
+      await page.goto(route);
+      await waitForOrganigramm(page);
+      await page.getByRole('toolbar').getByRole('button', { name: mehr, exact: true }).click();
+      await page.getByRole('button', { name: legende, exact: true }).click();
+      await expect(page.getByRole('button', { name: legende, exact: true })).toHaveAttribute('aria-expanded', 'true');
+      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const blocking = results.violations.filter(isBlocking);
+      if (blocking.length) console.log(summarize(`${route} (kompakt)`, blocking));
+      expect(blocking, `${blocking.length} serious/critical a11y-Verstösse auf ${route} (kompakt)`).toEqual([]);
+    });
+  }
+});

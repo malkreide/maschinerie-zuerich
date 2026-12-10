@@ -2,37 +2,40 @@ import { getT } from '@/lib/i18n-server';
 import type { Locale } from '@/i18n/routing';
 import { city } from '@/config/city.config';
 import InfoTip from './InfoTip';
+import LegendeAufklappen from './LegendeAufklappen';
 
 export default function Legend({ locale }: { locale: Locale }) {
   const t = getT(locale, 'Legend');
   const c = city.theme.nodeType;
   return (
-    // Die Legende wächst von unten links nach oben, auf das Suchfeld zu.
-    // sm:max-h: Sie beginnt nie über 7.25rem (= top-unter-suche in
-    // app/globals.css), sonst verdeckt sie in niedrigen Fenstern (1280×420,
-    // Handy quer) das Suchfeld, quer sogar bis unter den Header; bei wenig
-    // Platz scrollt sie. dvh statt vh: Auf Handys zählt die sichtbare Höhe.
-    // Unter 1200px Breite sitzt dort zudem das Budget-Banner (BudgetSummary,
-    // gemessen 116–182px): Die Legende beginnt dann erst bei 12.25rem
-    // (13rem minus bottom-3 = 196px), mit Luft für einen längeren Text.
+    // Ab 1200px (min-[75rem], wie BudgetSummary und die Werkzeugleiste in
+    // GraphView) wie gewohnt offen unten links: Sie wächst nach oben, auf das
+    // Suchfeld zu. max-h: Sie beginnt nie über 7.25rem (= top-unter-suche in
+    // app/globals.css; 8rem minus bottom-3), sonst verdeckt sie in niedrigen
+    // Fenstern (1280×420) das Suchfeld; bei wenig Platz scrollt sie. dvh
+    // statt vh: Auf Handys zählt die sichtbare Höhe.
+    //
+    // Darunter lag die offene Legende (rund 340px hoch) über den
+    // Departementen links im Ring. Dort startet sie eingeklappt als Knopf
+    // (LegendeAufklappen) und steht mit der Budget-Box in einer Zeile unten
+    // links (Wrapper in app/[locale]/(main)/page.tsx). data-organigramm-rand:
+    // Die Einpassung des Organigramms (GraphView) hält diesen Knopf frei.
+    //
     // z-[8] statt z-[9]: Sie ist reine Information und liegt unter den
     // Bedienelementen (Suche, Werkzeugleiste, Detailpanel). Auf gleicher Ebene
     // gewann sie als späteres Element und verdeckte schon bei 1366×650 die
     // Hälfte der Suchvorschläge.
     <aside
       aria-label={t('headingTop')}
-      className="fixed left-3 bottom-3 z-[8] bg-[var(--color-panel)] rounded-lg shadow text-xs max-w-[calc(100vw-24px)] sm:max-w-[320px] max-h-[50vh] overflow-y-auto sm:max-h-[calc(100dvh-13rem)] min-[75rem]:max-h-[calc(100dvh-8rem)] pointer-events-auto"
+      data-organigramm-rand=""
+      className="relative text-xs pointer-events-auto min-[75rem]:fixed min-[75rem]:left-3 min-[75rem]:bottom-3 min-[75rem]:z-[8] min-[75rem]:bg-[var(--color-panel)] min-[75rem]:rounded-lg min-[75rem]:shadow min-[75rem]:max-w-[320px] min-[75rem]:max-h-[calc(100dvh-8rem)] min-[75rem]:overflow-y-auto"
     >
-      <details className="sm:hidden group">
-        <summary className="px-3 py-2.5 cursor-pointer font-semibold list-none [&::-webkit-details-marker]:hidden flex justify-between items-center gap-2">
-          {t('headingTop')}
-          <span className="group-open:rotate-180 transition-transform">▾</span>
-        </summary>
-        <div className="px-3 pb-2.5 pt-0 border-t border-[var(--color-line)]">
+      <div className="min-[75rem]:hidden">
+        <LegendeAufklappen label={t('toggle')}>
           <LegendContent t={t} c={c} />
-        </div>
-      </details>
-      <div className="hidden sm:block px-3 py-2.5">
+        </LegendeAufklappen>
+      </div>
+      <div className="hidden min-[75rem]:block px-3 py-2.5">
         <LegendContent t={t} c={c} />
       </div>
     </aside>

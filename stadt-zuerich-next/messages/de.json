@@ -318,6 +318,7 @@
     "committee": "Ausschuss / Kommission",
     "aufsicht": "Aufsicht ohne Unterstellung",
     "markerInfoLabel": "Marker erklären",
+    "toggle": "Legende",
     "konfliktInfo": "Die parlamentarische Aufsicht (RPK) liegt bei einem anderen Departement als die organisatorische Zuordnung.",
     "aufsichtInfo": "Diese Stelle wird beaufsichtigt, ist aber keinem Departement direkt unterstellt."
   },
@@ -543,7 +544,8 @@
     "fitLabel": "Alles zeigen: alle Knoten ins Sichtfeld einpassen",
     "groupClimate": "Klima",
     "groupDiversity": "Diversity",
-    "groupExport": "Export"
+    "groupExport": "Export",
+    "more": "Mehr"
   },
   "Export": {
     "csvButton": "Aktuelle Ansicht als CSV exportieren"

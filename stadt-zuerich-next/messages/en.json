@@ -318,6 +318,7 @@
     "committee": "Committee / Commission",
     "aufsicht": "Oversight without subordination",
     "markerInfoLabel": "Explain marker",
+    "toggle": "Legend",
     "konfliktInfo": "Parliamentary oversight (RPK) sits with a different department than the organisational assignment.",
     "aufsichtInfo": "This body is supervised but not directly subordinate to any department."
   },
@@ -543,7 +544,8 @@
     "fitLabel": "Show all: fit every node into view",
     "groupClimate": "Climate",
     "groupDiversity": "Diversity",
-    "groupExport": "Export"
+    "groupExport": "Export",
+    "more": "More"
   },
   "Export": {
     "csvButton": "Export current view as CSV"

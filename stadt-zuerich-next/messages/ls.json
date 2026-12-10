@@ -318,6 +318,7 @@
     "committee": "Ausschuss / Kommission",
     "aufsicht": "Aufsicht, aber nicht unterstellt",
     "markerInfoLabel": "Zeichen erklären",
+    "toggle": "Erklärung zum Bild",
     "konfliktInfo": "Die Kontrolle im Parlament und die Zuordnung passen nicht zusammen.",
     "aufsichtInfo": "Jemand kontrolliert diese Stelle. Aber sie gehört zu keinem Departement."
   },
@@ -543,7 +544,8 @@
     "fitLabel": "Alles zeigen: Das ganze Bild passt auf den Bild-Schirm",
     "groupClimate": "Klima",
     "groupDiversity": "Frauen und Männer",
-    "groupExport": "Herunter-laden"
+    "groupExport": "Herunter-laden",
+    "more": "Mehr"
   },
   "Export": {
     "csvButton": "Alles als CSV-Liste herunter-laden"
