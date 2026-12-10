@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter } from '@/i18n/navigation';
@@ -9,6 +9,7 @@ import cytoscape from 'cytoscape';
 import fcose from 'cytoscape-fcose';
 import type { StadtData } from '@/types/stadt';
 import { city } from '@/config/city.config';
+import { einpassenUmBedienelemente, type Ansicht, type Rechteck } from '@/lib/organigramm-einpassung';
 import LiveClimateWidget from './LiveClimateWidget';
 
 try {
@@ -200,8 +201,10 @@ export default function GraphView({ data, locale }: { data: StadtData; locale?: 
         }
       });
       cyRef.current = cy;
+      const host = hostRef.current;
       cy.ready(() => {
-        cy.fit(undefined, RADIAL_PADDING);
+        if (!host) return;
+        einpassen(cy, host);
         const initialFocus = focusIdRef.current;
         if (initialFocus) applyFocusHighlight(cy, initialFocus);
       });
@@ -245,12 +248,18 @@ export default function GraphView({ data, locale }: { data: StadtData; locale?: 
     if (!cy) return;
     const target = buildElements(data, expandedWithFocus, locale, layout);
     syncElements(cy, target);
-    // Vor cy.one('layoutstop') unten: Der Probelauf in radialFrame soll den
-    // Fokus-Handler nicht auslösen.
+    // Vor cy.one('layoutstop') unten: Die Probeläufe in radialFrame und
+    // freieAnsichtNachLayout sollen den Fokus-Handler nicht auslösen.
     const viewport = layout === 'radial' ? radialFrame(cy) : undefined;
+    const optionen = layoutOptions(layout, true, { viewport });
+    const frei = layout === 'radial' && hostRef.current
+      ? freieAnsichtNachLayout(cy, hostRef.current, optionen)
+      : null;
+    // Ohne Bedienelemente im Weg wie bisher: fit mit RADIAL_PADDING. Sonst
+    // animiert das Layout auf die freie Ansicht (Zoom und Verschiebung).
     const layoutConfig = cy.layout({
-      ...layoutOptions(layout, true, { viewport }),
-      fit: true,
+      ...optionen,
+      ...(frei ? { fit: false, zoom: frei.zoom, pan: frei.pan } : { fit: true }),
     } as LayoutOptions);
     
     const fid = focusIdRef.current;
@@ -356,7 +365,10 @@ export default function GraphView({ data, locale }: { data: StadtData; locale?: 
           setFocus(null);
           cy.animate({ center: { eles: cy.getElementById('stadtrat') }, zoom: 1 }, { duration: 500 });
         }}
-        onFit={() => cyRef.current?.fit(undefined, 40)}
+        onFit={() => {
+          const cy = cyRef.current;
+          if (cy && hostRef.current) einpassen(cy, hostRef.current);
+        }}
         allExpanded={
           data.departments.length > 0 && expanded.size === data.departments.length
         }
@@ -423,10 +435,67 @@ function Toolbar({
     (active
       ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)] border-[var(--color-accent)]'
       : 'bg-transparent text-[var(--color-ink)] border-[var(--color-line)] hover:bg-[var(--color-bg)]');
+
+  // Menü «Mehr» (nur unter 1200 px sichtbar, siehe unten): Aufklappen nach
+  // dem Disclosure-Muster. Es schliesst mit Escape und mit einem Klick
+  // ausserhalb; ein Knopf darin lässt es offen, damit der Fokus nicht ins
+  // Leere fällt und Schalter (Klima, Diversity) ihren Zustand zeigen.
+  const [mehrOffen, setMehrOffen] = useState(false);
+  const mehrId = useId();
+  const mehrRef = useRef<HTMLDivElement>(null);
+  const mehrKnopfRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mehrOffen) return;
+    const ausserhalb = (e: PointerEvent) => {
+      if (!mehrRef.current?.contains(e.target as Node)) setMehrOffen(false);
+    };
+    const taste = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      const fokusDrin = mehrRef.current?.contains(document.activeElement);
+      setMehrOffen(false);
+      if (fokusDrin) mehrKnopfRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', ausserhalb);
+    document.addEventListener('keydown', taste);
+    return () => {
+      document.removeEventListener('pointerdown', ausserhalb);
+      document.removeEventListener('keydown', taste);
+    };
+  }, [mehrOffen]);
+
   // aria-label beginnt in jeder Sprache mit dem sichtbaren Text (WCAG 2.5.3).
+  const ansicht = (
+    <>
+      <button className={btn(false)} onClick={onCenter}
+              aria-label={t('resetLabel')}><span aria-hidden="true">↻ </span>{t('reset')}</button>
+      <button className={btn(false)} onClick={onFit}
+              aria-label={t('fitLabel')}>{t('fit')}</button>
+      <button
+        className={btn(false)}
+        onClick={allExpanded ? onCollapseAll : onExpandAll}
+        aria-label={allExpanded ? labelCollapseAll : labelExpandAll}
+        title={allExpanded ? labelCollapseAll : labelExpandAll}
+      >
+        {allExpanded ? labelCollapseAll : labelExpandAll}
+      </button>
+    </>
+  );
+
+  // Ab 1200 px (min-[75rem], wie Legend und BudgetSummary) wie gewohnt eine
+  // Spalte oben rechts: Layout, Ansicht, dann Klima, Diversity und Export.
+  //
+  // Darunter lag diese Spalte über den Departementen rechts im Ring. Dort
+  // ist sie eine Zeile neben dem Suchfeld: Layout, ab 1024 px (lg) Ansicht,
+  // und der Knopf «Mehr». Er klappt die restliche Spalte auf, unter 1024 px
+  // samt Ansicht (sonst reicht die Zeile neben dem Suchfeld nicht, in
+  // Leichter Sprache erst ab ~980 px). Die Knöpfe der Ansicht stehen dafür
+  // zweimal im DOM, sichtbar ist je Breite genau einer.
+  //
+  // data-organigramm-rand: Die Einpassung hält die Zeile frei (bedienelemente
+  // unten). Das aufgeklappte Menü liegt absolut darunter und zählt nicht.
   return (
-    <div role="toolbar" aria-label={t('label')}
-         className="fixed top-[124px] sm:top-[64px] right-3 z-[9] flex flex-col sm:flex-col gap-1.5 items-end pointer-events-none [&>*]:pointer-events-auto">
+    <div role="toolbar" aria-label={t('label')} data-organigramm-rand=""
+         className="fixed top-[124px] sm:top-[64px] right-3 z-[9] flex flex-row min-[75rem]:flex-col gap-1.5 items-start min-[75rem]:items-end pointer-events-none [&>*]:pointer-events-auto">
       <div role="group" aria-label={t('groupLayout')}
            className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
         <button className={btn(layout === 'radial')} aria-pressed={layout === 'radial'}
@@ -435,57 +504,64 @@ function Toolbar({
                 onClick={() => onLayoutChange('force')}>{t('force')}</button>
       </div>
       <div role="group" aria-label={t('groupView')}
-           className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
-        <button className={btn(false)} onClick={onCenter}
-                aria-label={t('resetLabel')}><span aria-hidden="true">↻ </span>{t('reset')}</button>
-        <button className={btn(false)} onClick={onFit}
-                aria-label={t('fitLabel')}>{t('fit')}</button>
-        <button
-          className={btn(false)}
-          onClick={allExpanded ? onCollapseAll : onExpandAll}
-          aria-label={allExpanded ? labelCollapseAll : labelExpandAll}
-          title={allExpanded ? labelCollapseAll : labelExpandAll}
-        >
-          {allExpanded ? labelCollapseAll : labelExpandAll}
-        </button>
+           className="hidden lg:flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
+        {ansicht}
       </div>
-      
-      {onChangeKlimaModus && (
-        <div role="group" aria-label={t('groupClimate')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow mt-2">
-          <button 
-            className={btn(klimaModus ?? false)} 
-            onClick={() => {
-              if (klimaModus && onChangeDiversityModus) onChangeDiversityModus(false); // mutually exclusive
-              onChangeKlimaModus(!(klimaModus ?? false));
-            }}
-            aria-pressed={klimaModus ?? false}
-            title={titleKlimaToggle}
-          >
-            {labelKlimaToggle}
+
+      {/* Ab 1200 px «contents»: Knopf weg, Spalte steht direkt in der Leiste. */}
+      <div ref={mehrRef} className="relative min-[75rem]:contents">
+        <div className="flex bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:hidden">
+          <button ref={mehrKnopfRef} type="button" className={btn(false)}
+                  aria-expanded={mehrOffen} aria-controls={mehrId}
+                  onClick={() => setMehrOffen((o) => !o)}>
+            {t('more')}<span aria-hidden="true">{mehrOffen ? ' ▴' : ' ▾'}</span>
           </button>
         </div>
-      )}
+        <div id={mehrId}
+             className={`${mehrOffen ? 'flex' : 'hidden'} absolute right-0 top-full mt-1.5 w-max max-w-[calc(100vw-24px)] flex-col items-end gap-1.5 min-[75rem]:contents`}>
+          <div role="group" aria-label={t('groupView')}
+               className="flex lg:hidden gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow">
+            {ansicht}
+          </div>
 
-      {onChangeDiversityModus && (
-        <div role="group" aria-label={t('groupDiversity')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow mt-2">
-          <button 
-            className={btn(diversityModus ?? false)} 
-            onClick={() => {
-              if (!diversityModus && onChangeKlimaModus) onChangeKlimaModus(false); // mutually exclusive
-              onChangeDiversityModus(!(diversityModus ?? false));
-            }}
-            aria-pressed={diversityModus ?? false}
-            title={titleDiversityToggle}
-          >
-            {labelDiversityToggle}
-          </button>
+          {onChangeKlimaModus && (
+            <div role="group" aria-label={t('groupClimate')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:mt-2">
+              <button
+                className={btn(klimaModus ?? false)}
+                onClick={() => {
+                  if (klimaModus && onChangeDiversityModus) onChangeDiversityModus(false); // mutually exclusive
+                  onChangeKlimaModus(!(klimaModus ?? false));
+                }}
+                aria-pressed={klimaModus ?? false}
+                title={titleKlimaToggle}
+              >
+                {labelKlimaToggle}
+              </button>
+            </div>
+          )}
+
+          {onChangeDiversityModus && (
+            <div role="group" aria-label={t('groupDiversity')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:mt-2">
+              <button
+                className={btn(diversityModus ?? false)}
+                onClick={() => {
+                  if (!diversityModus && onChangeKlimaModus) onChangeKlimaModus(false); // mutually exclusive
+                  onChangeDiversityModus(!(diversityModus ?? false));
+                }}
+                aria-pressed={diversityModus ?? false}
+                title={titleDiversityToggle}
+              >
+                {labelDiversityToggle}
+              </button>
+            </div>
+          )}
+
+          <div role="group" aria-label={t('groupExport')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow min-[75rem]:mt-2">
+            <button className={btn(false)} onClick={onExportCSV} aria-label={labelExportCSV}>
+              {labelExportCSV}
+            </button>
+          </div>
         </div>
-      )}
-
-      <div role="group" aria-label={t('groupExport')} className="flex gap-1.5 bg-[var(--color-panel)] p-1.5 rounded-lg shadow mt-2">
-        <button className={btn(false)} onClick={onExportCSV} aria-label={labelExportCSV}>
-          {labelExportCSV}
-        </button>
       </div>
     </div>
   );
@@ -655,6 +731,72 @@ function radialFrame(cy: Core): { w: number; h: number } {
   const fitZoom = Math.min((w - 2 * RADIAL_PADDING) / bb.w, (h - 2 * RADIAL_PADDING) / bb.h);
   const z1 = Math.min(Math.max(fitZoom, cy.minZoom()), cy.maxZoom());
   return { w: w / z1, h: h / z1 };
+}
+
+// Ab 1200 px Breite (min-[75rem] in Legend, BudgetSummary und Toolbar) stehen
+// die Bedienelemente wie gewohnt, und das Startbild ist das von #366: Dort
+// bleibt die Einpassung unangetastet. Darunter stehen sie kompakt oben und
+// unten am Rand; liegt der Ring mit der gewohnten Einpassung trotzdem unter
+// einem von ihnen, passt einpassenUmBedienelemente ihn frei ein.
+const BREIT = '(min-width: 75rem)';
+
+// Bedienelemente über der Zeichenfläche, in deren Koordinaten: alles mit
+// data-organigramm-rand (Werkzeugleiste, Legende, Budget-Box) und das
+// Suchfeld der Shell. Vom Suchfeld zählt nur der Rahmen um das Eingabefeld:
+// Die Klappliste erscheint erst beim Tippen und soll den Ring nicht
+// verschieben. Ebenso zählen aufgeklappte Inhalte (Menü «Mehr», offene
+// Legende) nicht: Sie liegen absolut positioniert ausserhalb der gemessenen
+// Rahmen.
+function bedienelemente(host: HTMLElement): Rechteck[] {
+  const h = host.getBoundingClientRect();
+  const rahmen: Rechteck[] = [];
+  const sichtbar = (r: DOMRect) => r.width > 0 && r.height > 0;
+  const suche = document.querySelector('[role="search"]');
+  const feld = suche?.querySelector('input');
+  if (suche && feld) {
+    const r = suche.getBoundingClientRect();
+    const f = feld.getBoundingClientRect();
+    if (sichtbar(r)) rahmen.push({ x1: r.left, y1: r.top, x2: r.right, y2: f.bottom + (f.top - r.top) });
+  }
+  for (const el of document.querySelectorAll('[data-organigramm-rand]')) {
+    const r = el.getBoundingClientRect();
+    if (sichtbar(r)) rahmen.push({ x1: r.left, y1: r.top, x2: r.right, y2: r.bottom });
+  }
+  return rahmen.map((r) => ({ x1: r.x1 - h.left, y1: r.y1 - h.top, x2: r.x2 - h.left, y2: r.y2 - h.top }));
+}
+
+// Freie Ansicht für die jetzigen Positionen, oder null: breites Fenster, oder
+// die gewohnte Einpassung (cy.fit mit RADIAL_PADDING) verdeckt nichts.
+function freieAnsicht(cy: Core, host: HTMLElement): Ansicht | null {
+  if (window.matchMedia(BREIT).matches || cy.nodes().empty()) return null;
+  const a = einpassenUmBedienelemente({
+    knoten: cy.nodes().map((n) => n.boundingBox()),
+    bb: cy.elements().boundingBox(),
+    flaeche: { w: cy.width(), h: cy.height() },
+    sperren: bedienelemente(host),
+    padding: RADIAL_PADDING,
+    zoomGrenzen: { min: cy.minZoom(), max: cy.maxZoom() },
+  });
+  return a.angepasst ? { zoom: a.zoom, pan: a.pan } : null;
+}
+
+// Wie freieAnsicht, aber für die Positionen nach dem Layout: unsichtbarer
+// Probelauf wie in radialFrame, Positionen im selben Tick zurückgesetzt.
+// breadthfirst ist deterministisch, der echte Lauf endet genau dort.
+function freieAnsichtNachLayout(cy: Core, host: HTMLElement, optionen: LayoutOptions): Ansicht | null {
+  if (window.matchMedia(BREIT).matches) return null;
+  const saved = cy.nodes().map((n) => [n, { ...n.position() }] as const);
+  cy.layout({ ...optionen, animate: false, fit: false } as LayoutOptions).run();
+  const ansicht = freieAnsicht(cy, host);
+  for (const [n, p] of saved) n.position(p);
+  return ansicht;
+}
+
+// Start und «Alles zeigen»: frei von Bedienelementen, sonst wie bisher.
+function einpassen(cy: Core, host: HTMLElement) {
+  const frei = freieAnsicht(cy, host);
+  if (frei) cy.viewport(frei);
+  else cy.fit(undefined, RADIAL_PADDING);
 }
 
 function layoutOptions(

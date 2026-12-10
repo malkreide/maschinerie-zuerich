@@ -543,7 +543,8 @@
     "fitLabel": "Alles zeigen: Das ganze Bild passt auf den Bild-Schirm",
     "groupClimate": "Klima",
     "groupDiversity": "Frauen und Männer",
-    "groupExport": "Herunter-laden"
+    "groupExport": "Herunter-laden",
+    "more": "Mehr"
   },
   "Export": {
     "csvButton": "Alles als CSV-Liste herunter-laden"

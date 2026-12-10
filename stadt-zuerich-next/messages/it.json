@@ -543,7 +543,8 @@
     "fitLabel": "Mostra tutto: adatta tutti i nodi alla vista",
     "groupClimate": "Clima",
     "groupDiversity": "Diversità",
-    "groupExport": "Esporta"
+    "groupExport": "Esporta",
+    "more": "Altro"
   },
   "Export": {
     "csvButton": "Esporta la vista attuale in CSV"

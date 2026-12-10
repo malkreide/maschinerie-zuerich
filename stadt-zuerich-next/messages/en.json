@@ -543,7 +543,8 @@
     "fitLabel": "Show all: fit every node into view",
     "groupClimate": "Climate",
     "groupDiversity": "Diversity",
-    "groupExport": "Export"
+    "groupExport": "Export",
+    "more": "More"
   },
   "Export": {
     "csvButton": "Export current view as CSV"
