@@ -20,7 +20,7 @@
   },
   "target_audience": "bevoelkerung",
   "source_url": "https://www.stadt-zuerich.ch/vbz/de/beratung-service/fundbuero.html",
-  "retrieved_at": "2026-06-06",
+  "retrieved_at": "2026-11-27",
   "disclaimer_key": "Prozesse.disclaimer",
   "references": [
     {
@@ -49,7 +49,7 @@
       "source_url": "https://www.stadt-zuerich.ch/vbz/de/beratung-service/fundbuero/verloren.html",
       "source_quote": "Wenn der Gegenstand gefunden wird, zahlen Sie zusätzlich zur normalen Gebühr einen Express-Zuschlag von 50 Schweizer Franken.",
       "status": "verifiziert",
-      "retrieved_at": "2026-06-28"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 3,
@@ -91,7 +91,7 @@
       "source_url": "https://www.stadt-zuerich.ch/vbz/de/beratung-service/fundbuero/versteigerung.html",
       "source_quote": "Wenn jemand Gegenstände auf öffentlichem Grund findet, bewahrt man sie 12 Monate lang auf.",
       "status": "verifiziert",
-      "retrieved_at": "2026-06-28"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 6,
@@ -119,7 +119,7 @@
       "source_url": "https://www.stadt-zuerich.ch/vbz/de/beratung-service/fundbuero/rechtsgrundlage.html",
       "source_quote": "Zur Anzeige an die Polizei ist er verpflichtet, wenn der Wert der Sache offenbar 10 Franken übersteigt.",
       "status": "verifiziert",
-      "retrieved_at": "2026-06-28"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 8,
