@@ -20,7 +20,7 @@
   },
   "target_audience": "bevoelkerung",
   "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/betreibungen/betreibungsregisterauszug-bestellen.html",
-  "retrieved_at": "2026-06-21",
+  "retrieved_at": "2026-11-27",
   "disclaimer_key": "Prozesse.disclaimer",
   "references": [
     {
@@ -35,7 +35,7 @@
       "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/betreibungen/betreibungsregisterauszug-bestellen.html",
       "source_quote": "Im Auszug aus dem Betreibungsregister ist ersichtlich, ob eine bestimmte Person oder Firma an der erwähnten Adresse in den letzten fünf Jahren betrieben wurde.",
       "status": "verifiziert",
-      "retrieved_at": "2026-06-21"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 2,
