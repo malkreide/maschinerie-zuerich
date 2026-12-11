@@ -415,31 +415,66 @@ test.describe('mobile viewport', () => {
   });
 });
 
-// Kompakte Bedienelemente des Organigramms (unter 1200 px): Werkzeugleiste
-// mit Menü «Mehr», Legende als Knopf. Aufgeklappt sind beide neu im DOM
-// sichtbar und werden von den Routen-Läufen oben (1280×720, zugeklappt) nicht
-// erfasst. Darum hier je einmal mit beiden offen, in Deutsch und Leichter
-// Sprache (organigramm-verdeckung.spec.ts prüft Bedienung und Lage).
-test.describe('Organigramm, kompakte Bedienelemente (800×600)', () => {
-  test.use({ viewport: { width: 800, height: 600 } });
+// Kompakte Bedienelemente des Organigramms: Werkzeugleiste mit Menü «Mehr»,
+// Legende als Knopf. Aufgeklappt sind beide neu im DOM sichtbar und werden
+// von den Routen-Läufen oben (1280×720, zugeklappt) nicht erfasst. Darum hier
+// je einmal mit beiden offen, in Deutsch und Leichter Sprache, unter 1024 px
+// (Ansicht im Menü) und breit (organigramm-verdeckung.spec.ts prüft
+// Bedienung und Lage). Zuerst die Legende: Ein Klick ausserhalb schliesst
+// das Menü, die Legende dagegen bleibt offen.
+for (const [width, height] of [[800, 600], [1440, 900]] as const) {
+  test.describe(`Organigramm, kompakte Bedienelemente (${width}×${height})`, () => {
+    test.use({ viewport: { width, height } });
 
-  for (const [route, mehr, legende] of [
-    ['/de', 'Mehr', 'Legende'],
-    ['/ls', 'Mehr', 'Erklärung zum Bild'],
-  ] as const) {
-    test(`a11y: ${route} (Menü «Mehr» und Legende offen)`, async ({ page }) => {
+    for (const [route, mehr, legende] of [
+      ['/de', 'Mehr', 'Legende'],
+      ['/ls', 'Mehr', 'Erklärung zum Bild'],
+    ] as const) {
+      test(`a11y: ${route} (Menü «Mehr» und Legende offen)`, async ({ page }) => {
+        await page.addInitScript(() => {
+          try { localStorage.setItem('mog-tour-seen', 'true'); } catch { /* privat */ }
+        });
+        await page.goto(route);
+        await waitForOrganigramm(page);
+        const legendenKnopf = page.getByRole('button', { name: legende, exact: true });
+        const mehrKnopf = page.getByRole('toolbar').getByRole('button', { name: mehr, exact: true });
+        await legendenKnopf.click();
+        await mehrKnopf.click();
+        await expect(legendenKnopf).toHaveAttribute('aria-expanded', 'true');
+        await expect(mehrKnopf).toHaveAttribute('aria-expanded', 'true');
+        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        const blocking = results.violations.filter(isBlocking);
+        if (blocking.length) console.log(summarize(`${route} (kompakt)`, blocking));
+        expect(blocking, `${blocking.length} serious/critical a11y-Verstösse auf ${route} (kompakt)`).toEqual([]);
+      });
+    }
+  });
+}
+
+// Dunkelmodus-Knopf der Kopfzeile (components/Header.tsx): Sein Name muss den
+// sichtbaren Text enthalten (WCAG 2.5.3). In de und ls fehlte er bis 2026-12
+// («☾ Dunkel» hiess «Dunkles Theme aktivieren»). Die Routen-Läufe oben sahen
+// es nicht: Bei 1280 px liegt der Knopf je nach Schriftbreite ausserhalb des
+// Bildes, und axe prüft die Regel nur für Sichtbares. Darum hier bei 2400 px,
+// in jeder Sprache und in beiden Zuständen.
+test.describe('Kopfzeile, Dunkelmodus-Knopf (2400×900)', () => {
+  test.use({ viewport: { width: 2400, height: 900 } });
+
+  for (const locale of ['de', 'en', 'fr', 'it', 'ls']) {
+    test(`a11y: /${locale} sichtbarer Text im Namen, hell und dunkel`, async ({ page }) => {
       await page.addInitScript(() => {
         try { localStorage.setItem('mog-tour-seen', 'true'); } catch { /* privat */ }
       });
-      await page.goto(route);
-      await waitForOrganigramm(page);
-      await page.getByRole('toolbar').getByRole('button', { name: mehr, exact: true }).click();
-      await page.getByRole('button', { name: legende, exact: true }).click();
-      await expect(page.getByRole('button', { name: legende, exact: true })).toHaveAttribute('aria-expanded', 'true');
-      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-      const blocking = results.violations.filter(isBlocking);
-      if (blocking.length) console.log(summarize(`${route} (kompakt)`, blocking));
-      expect(blocking, `${blocking.length} serious/critical a11y-Verstösse auf ${route} (kompakt)`).toEqual([]);
+      await page.goto(`/${locale}`);
+      const knopf = page.locator('header button[aria-pressed]');
+      for (const gedrueckt of ['false', 'true']) {
+        if (gedrueckt === 'true') await knopf.click();
+        await expect(knopf).toHaveAttribute('aria-pressed', gedrueckt);
+        await expect(knopf).toBeInViewport();
+        const results = await new AxeBuilder({ page }).include('header').withRules(['label-content-name-mismatch']).analyze();
+        const fundstellen = results.violations.flatMap((v) => v.nodes.map((n) => n.target.join(' ')));
+        expect(fundstellen, `/${locale}, aria-pressed=${gedrueckt}`).toEqual([]);
+      }
     });
   }
 });

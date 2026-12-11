@@ -63,13 +63,11 @@ export default async function MaschineriePage({
           <GraphLoader data={data} locale={locale as Locale} />
           <DetailPanel data={data} relatedProzesse={relatedProzesse} relatedLebenslagen={relatedLebenslagen} />
         </Suspense>
-        {/* Unter 1200px: Legende (als Knopf) und Budget-Box in einer Zeile
-            unten links, damit über und neben dem Ring nichts schwebt. Ab
-            1200px «contents»: Beide stehen wie gewohnt für sich (Legende
-            offen unten links, Budget oben mittig). pointer-events-none: Die
-            Lücke zwischen beiden schluckt keine Klicks auf den Graphen; die
-            Legende schaltet sie für sich wieder ein. */}
-        <div className="fixed left-3 bottom-3 z-[8] flex items-end gap-2 max-w-[calc(100vw-24px)] pointer-events-none min-[75rem]:contents">
+        {/* Legende (als Knopf) und Budget-Box in einer Zeile unten links,
+            damit über und neben dem Ring nichts schwebt. pointer-events-none:
+            Die Lücke zwischen beiden schluckt keine Klicks auf den Graphen;
+            die Legende schaltet sie für sich wieder ein. */}
+        <div className="fixed left-3 bottom-3 z-[8] flex items-end gap-2 max-w-[calc(100vw-24px)] pointer-events-none">
           <Legend locale={locale as Locale} />
           {/* Pro-Kopf-Banner — gibt der Visualisierung sofort eine
               Bezugsgrösse, ohne dass User:innen erst klicken müssen. */}

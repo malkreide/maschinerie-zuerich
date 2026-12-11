@@ -8,36 +8,29 @@ export default function Legend({ locale }: { locale: Locale }) {
   const t = getT(locale, 'Legend');
   const c = city.theme.nodeType;
   return (
-    // Ab 1200px (min-[75rem], wie BudgetSummary und die Werkzeugleiste in
-    // GraphView) wie gewohnt offen unten links: Sie wächst nach oben, auf das
-    // Suchfeld zu. max-h: Sie beginnt nie über 7.25rem (= top-unter-suche in
-    // app/globals.css; 8rem minus bottom-3), sonst verdeckt sie in niedrigen
-    // Fenstern (1280×420) das Suchfeld; bei wenig Platz scrollt sie. dvh
-    // statt vh: Auf Handys zählt die sichtbare Höhe.
+    // Eingeklappt als Knopf unten links (LegendeAufklappen), in einer Zeile
+    // mit der Budget-Box (Wrapper in app/[locale]/(main)/page.tsx).
+    // data-organigramm-rand: Die Einpassung des Organigramms (GraphView)
+    // hält diesen Knopf frei; die aufgeklappte Legende liegt darüber und
+    // verschiebt den Ring nicht.
     //
-    // Darunter lag die offene Legende (rund 340px hoch) über den
-    // Departementen links im Ring. Dort startet sie eingeklappt als Knopf
-    // (LegendeAufklappen) und steht mit der Budget-Box in einer Zeile unten
-    // links (Wrapper in app/[locale]/(main)/page.tsx). data-organigramm-rand:
-    // Die Einpassung des Organigramms (GraphView) hält diesen Knopf frei.
+    // Bis 2026-12 stand sie ab 1200px offen unten links, rund 340px hoch, und
+    // lag bei vielen Fenstergrössen über den Departementen links im Ring
+    // (1280×800, in Leichter Sprache bis 1600×1080); darunter war sie schon
+    // eingeklappt.
     //
-    // z-[8] statt z-[9]: Sie ist reine Information und liegt unter den
-    // Bedienelementen (Suche, Werkzeugleiste, Detailpanel). Auf gleicher Ebene
-    // gewann sie als späteres Element und verdeckte schon bei 1366×650 die
-    // Hälfte der Suchvorschläge.
+    // z-[8] (Wrapper) statt z-[9]: Sie ist reine Information und liegt unter
+    // den Bedienelementen (Suche, Werkzeugleiste, Detailpanel). Auf gleicher
+    // Ebene gewann sie als späteres Element und verdeckte schon bei 1366×650
+    // die Hälfte der Suchvorschläge.
     <aside
       aria-label={t('headingTop')}
       data-organigramm-rand=""
-      className="relative text-xs pointer-events-auto min-[75rem]:fixed min-[75rem]:left-3 min-[75rem]:bottom-3 min-[75rem]:z-[8] min-[75rem]:bg-[var(--color-panel)] min-[75rem]:rounded-lg min-[75rem]:shadow min-[75rem]:max-w-[320px] min-[75rem]:max-h-[calc(100dvh-8rem)] min-[75rem]:overflow-y-auto"
+      className="relative text-xs pointer-events-auto"
     >
-      <div className="min-[75rem]:hidden">
-        <LegendeAufklappen label={t('toggle')}>
-          <LegendContent t={t} c={c} />
-        </LegendeAufklappen>
-      </div>
-      <div className="hidden min-[75rem]:block px-3 py-2.5">
+      <LegendeAufklappen label={t('toggle')}>
         <LegendContent t={t} c={c} />
-      </div>
+      </LegendeAufklappen>
     </aside>
   );
 }

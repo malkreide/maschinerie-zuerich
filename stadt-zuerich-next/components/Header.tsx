@@ -146,6 +146,9 @@ export default function Header({ dataStand }: { dataStand: DataStandInfo }) {
           <button
             type="button"
             aria-pressed={dark ?? false}
+            // Enthält in jeder Sprache den sichtbaren Text (WCAG 2.5.3). In de
+            // und ls fehlte er bis 2026-12 («☾ Dunkel» hiess «Dunkles Theme
+            // aktivieren»).
             aria-label={dark ? tNav('darkOff') : tNav('darkOn')}
             onClick={toggleTheme}
             className="px-2.5 py-1.5 rounded-md text-xs border border-[var(--color-on-accent)]/20 bg-[var(--color-on-accent)]/10 hover:bg-[var(--color-on-accent)]/20 shrink-0 whitespace-nowrap"

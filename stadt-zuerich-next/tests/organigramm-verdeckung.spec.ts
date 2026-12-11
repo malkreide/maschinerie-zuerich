@@ -5,25 +5,35 @@ import fr from '../messages/fr.json' with { type: 'json' };
 import it from '../messages/it.json' with { type: 'json' };
 import ls from '../messages/ls.json' with { type: 'json' };
 
-// Organigramm der Startseite (Layout «Radial») in kleinen Fenstern.
+// Organigramm der Startseite (Layout «Radial»): Kein Departement liegt unter
+// einem Bedienelement.
 //
 // Bis 2026-12 schwebten Legende, Budget-Box und die Knopfspalte rechts über
 // den Departementen, denn cy.fit kennt die Bedienelemente nicht: Bei 640×600
 // waren nur zwei der zehn Departemente frei, bei 1024×600 lag die Legende
-// über dem Präsidial- und dem Hochbaudepartement. Unter 1200 px stehen die
-// Bedienelemente jetzt kompakt oben und unten (Menü «Mehr», Legende als
-// Knopf), und die Einpassung hält sie frei (lib/organigramm-einpassung.ts).
+// über dem Präsidial- und dem Hochbaudepartement, bei 1280×800 noch über dem
+// Präsidialdepartement. Jetzt stehen die Bedienelemente in jeder Breite
+// kompakt oben und unten (Menü «Mehr», Legende als Knopf), und die
+// Einpassung hält sie frei (lib/organigramm-einpassung.ts).
 //
-// Ab 1200 px bleibt alles wie in #366: gewohnte Einpassung (cy.fit mit 40 px
-// Rand) und damit das Startbild, das bei 46 Fenstergrössen dem Stand vor
-// #355 entspricht.
+// Die Einpassung weicht von der gewohnten (cy.fit mit 40 px Rand, Startbild
+// von #366) nur ab, wenn sonst ein Knoten verdeckt wäre: Dann wird der Ring
+// etwas kleiner und bleibt waagrecht mittig. Bei 1920 px Breite liegt nichts
+// im Weg, dort bleibt das Startbild unverändert.
 
 type Box = { name: string; x1: number; y1: number; x2: number; y2: number };
 type M = typeof de;
 
 const KLEIN: [number, number][] = [[640, 600], [640, 720], [640, 800], [640, 1024], [1024, 600]];
-const GROSS: [number, number][] = [[1920, 1080], [1440, 900]];
+const BREIT: [number, number][] = [
+  [1200, 600], [1200, 1080], [1280, 720], [1280, 800], [1366, 768], [1440, 900], [1600, 1080], [1920, 1080],
+];
+// Hier bleibt das Startbild genau das gewohnte.
+const UNVERAENDERT: [number, number][] = [[1920, 1080], [1920, 800]];
 const RAND = 40; // RADIAL_PADDING in components/GraphView.tsx
+// Höchstens so viel kleiner als gewohnt (gemessen 2026-12: mindestens 0.89,
+// ls bei 640×600).
+const MIN_ANTEIL = 0.85;
 
 const ueberschneiden = (a: Box, b: Box) => a.x1 < b.x2 && b.x1 < a.x2 && a.y1 < b.y2 && b.y1 < a.y2;
 
@@ -84,6 +94,26 @@ async function departemente(page: Page) {
   });
 }
 
+/** Jetzige Ansicht und die gewohnte (cy.fit mit RAND) für dieselben Positionen. */
+async function ansicht(page: Page) {
+  return page.evaluate((rand) => {
+    const cy = (document.querySelector('.cy-host') as unknown as { _cyreg: { cy: CyLite } })._cyreg.cy;
+    // Gleiche Rechnung wie cy.fit / cy.getFitViewport.
+    const bb = cy.elements().boundingBox();
+    const w = cy.width();
+    const h = cy.height();
+    const roh = Math.min((w - 2 * rand) / bb.w, (h - 2 * rand) / bb.h);
+    const zoom = Math.min(Math.max(roh, cy.minZoom()), cy.maxZoom());
+    const ist = { zoom: cy.zoom(), pan: cy.pan() };
+    return {
+      ist,
+      soll: { zoom, pan: { x: (w - zoom * (bb.x1 + bb.x2)) / 2, y: (h - zoom * (bb.y1 + bb.y2)) / 2 } },
+      // Waagrecht mittig: dieselbe Verschiebung wie cy.fit sie beim jetzigen Zoom wählte.
+      mitteX: (w - ist.zoom * (bb.x1 + bb.x2)) / 2,
+    };
+  }, RAND);
+}
+
 /** Sichtbare Bedienelemente über dem Graphen, in Fensterkoordinaten. */
 async function bedienelemente(page: Page, m: M): Promise<Box[]> {
   return page.evaluate((namen) => {
@@ -110,7 +140,7 @@ async function bedienelemente(page: Page, m: M): Promise<Box[]> {
 }
 
 for (const [locale, m] of Object.entries({ de, ls })) {
-  for (const [width, height] of KLEIN) {
+  for (const [width, height] of [...KLEIN, ...BREIT]) {
     test.describe(`Organigramm ${width}×${height} /${locale}`, () => {
       test.use({ viewport: { width, height } });
 
@@ -127,29 +157,23 @@ for (const [locale, m] of Object.entries({ de, ls })) {
         expect(verdeckt, 'Departemente unter Bedienelementen').toEqual([]);
         expect(deps.filter((d) => !d.imBild).map((d) => d.name), 'ausserhalb der Zeichenfläche').toEqual([]);
         expect(deps.filter((d) => !d.anklickbar).map((d) => d.name), 'nicht anklickbar').toEqual([]);
+
+        // Nie grösser als gewohnt, höchstens wenig kleiner, waagrecht mittig.
+        const { ist, soll, mitteX } = await ansicht(page);
+        expect(ist.zoom, 'Zoom höchstens der gewohnte').toBeLessThanOrEqual(soll.zoom * (1 + 1e-9));
+        expect(ist.zoom / soll.zoom, 'Anteil am gewohnten Zoom').toBeGreaterThanOrEqual(MIN_ANTEIL);
+        expect(ist.pan.x, 'waagrecht mittig').toBeCloseTo(mitteX, 3);
       });
     });
   }
 
-  for (const [width, height] of GROSS) {
+  for (const [width, height] of UNVERAENDERT) {
     test.describe(`Organigramm ${width}×${height} /${locale}`, () => {
       test.use({ viewport: { width, height } });
 
       test('Startbild: gewohnte Einpassung (cy.fit, 40 px Rand)', async ({ page }) => {
         await startbild(page, locale);
-        const { ist, soll } = await page.evaluate((rand) => {
-          const cy = (document.querySelector('.cy-host') as unknown as { _cyreg: { cy: CyLite } })._cyreg.cy;
-          // Gleiche Rechnung wie cy.fit / cy.getFitViewport.
-          const bb = cy.elements().boundingBox();
-          const w = cy.width();
-          const h = cy.height();
-          const roh = Math.min((w - 2 * rand) / bb.w, (h - 2 * rand) / bb.h);
-          const zoom = Math.min(Math.max(roh, cy.minZoom()), cy.maxZoom());
-          return {
-            ist: { zoom: cy.zoom(), pan: cy.pan() },
-            soll: { zoom, pan: { x: (w - zoom * (bb.x1 + bb.x2)) / 2, y: (h - zoom * (bb.y1 + bb.y2)) / 2 } },
-          };
-        }, RAND);
+        const { ist, soll } = await ansicht(page);
         expect(ist.zoom).toBeCloseTo(soll.zoom, 6);
         expect(ist.pan.x).toBeCloseTo(soll.pan.x, 3);
         expect(ist.pan.y).toBeCloseTo(soll.pan.y, 3);
@@ -161,7 +185,8 @@ for (const [locale, m] of Object.entries({ de, ls })) {
 // Die kompakte Werkzeugleiste steht neben dem Suchfeld: Layout, ab 1024 px
 // Ansicht, und «Mehr». Die Texte sind je Sprache verschieden lang; in
 // Leichter Sprache blieben mit «Mehr Knöpfe» nur 1–2 px Luft. Geprüft an
-// den engsten Stellen: 640 px (Layout + Mehr) und 1024 px (mit Ansicht).
+// den engsten Stellen: 640 px (Layout + Mehr) und 1024 px (mit Ansicht),
+// dazu 1200 px, wo bis 2026-12 die Spalte begann.
 for (const [locale, m] of Object.entries({ de, en, fr, it, ls })) {
   test(`Werkzeugleiste und Suchfeld überschneiden sich nicht: /${locale}`, async ({ page }) => {
     await page.addInitScript(() => {
@@ -171,7 +196,7 @@ for (const [locale, m] of Object.entries({ de, en, fr, it, ls })) {
     const leiste = page.getByRole('toolbar', { name: m.GraphToolbar.label, exact: true });
     await expect(leiste).toBeVisible({ timeout: 15_000 });
     const suche = page.getByRole('search').first();
-    for (const [width, height] of [[640, 800], [1023, 800], [1024, 800]]) {
+    for (const [width, height] of [[640, 800], [1023, 800], [1024, 800], [1200, 800]]) {
       await page.setViewportSize({ width, height });
       await expect
         .poll(async () => {
@@ -186,40 +211,48 @@ for (const [locale, m] of Object.entries({ de, en, fr, it, ls })) {
 }
 
 // Menü «Mehr» und Legenden-Knopf: sichtbarer Name = zugänglicher Name
-// (WCAG 2.5.3), aria-expanded zeigt den Zustand, Escape schliesst.
-test.describe('Kompakte Bedienelemente (800×600)', () => {
-  test.use({ viewport: { width: 800, height: 600 } });
+// (WCAG 2.5.3), aria-expanded zeigt den Zustand, Escape schliesst. Unter
+// 1024 px steht auch die Ansicht im Menü, darüber direkt in der Leiste.
+for (const [width, height, ansichtImMenue] of [[800, 600, true], [1440, 900, false]] as const) {
+  test.describe(`Kompakte Bedienelemente (${width}×${height})`, () => {
+    test.use({ viewport: { width, height } });
 
-  for (const [locale, m] of Object.entries({ de, ls })) {
-    test(`Menü «Mehr» und Legende klappen auf und zu: /${locale}`, async ({ page }) => {
-      await startbild(page, locale);
-      const leiste = page.getByRole('toolbar', { name: m.GraphToolbar.label, exact: true });
-      const mehr = leiste.getByRole('button', { name: m.GraphToolbar.more, exact: true });
-      await expect(mehr).toHaveAttribute('aria-expanded', 'false');
-      // Zu: Klima, Diversity und Export sind nicht erreichbar.
-      await expect(leiste.getByRole('group', { name: m.GraphToolbar.groupExport, exact: true })).toBeHidden();
+    for (const [locale, m] of Object.entries({ de, ls })) {
+      test(`Menü «Mehr» und Legende klappen auf und zu: /${locale}`, async ({ page }) => {
+        await startbild(page, locale);
+        const leiste = page.getByRole('toolbar', { name: m.GraphToolbar.label, exact: true });
+        const mehr = leiste.getByRole('button', { name: m.GraphToolbar.more, exact: true });
+        await expect(mehr).toHaveAttribute('aria-expanded', 'false');
+        // Zu: Klima, Diversity und Export sind nicht erreichbar.
+        await expect(leiste.getByRole('group', { name: m.GraphToolbar.groupExport, exact: true })).toBeHidden();
 
-      await mehr.click();
-      await expect(mehr).toHaveAttribute('aria-expanded', 'true');
-      const csv = leiste.getByRole('button', { name: m.Export.csvButton, exact: true });
-      await expect(csv).toBeVisible();
-      // Unter 1024 px steht auch die Ansicht im Menü.
-      await expect(leiste.getByRole('button', { name: m.GraphToolbar.fitLabel, exact: true })).toBeVisible();
-      await csv.focus();
-      await page.keyboard.press('Escape');
-      await expect(mehr).toHaveAttribute('aria-expanded', 'false');
-      await expect(mehr).toBeFocused();
+        // «Alles zeigen» steht genau einmal sichtbar in der Leiste, je nach
+        // Breite im Menü oder davor.
+        const fit = leiste.getByRole('button', { name: m.GraphToolbar.fitLabel, exact: true });
+        if (ansichtImMenue) await expect(fit).toBeHidden();
+        else await expect(fit).toBeVisible();
 
-      const legende = page.getByRole('complementary', { name: m.Legend.headingTop, exact: true });
-      const knopf = legende.getByRole('button', { name: m.Legend.toggle, exact: true });
-      await expect(knopf).toHaveAttribute('aria-expanded', 'false');
-      await expect(legende.getByRole('heading', { name: m.Legend.headingUnits, exact: true })).toBeHidden();
-      await knopf.click();
-      await expect(knopf).toHaveAttribute('aria-expanded', 'true');
-      await expect(legende.getByRole('heading', { name: m.Legend.headingUnits, exact: true })).toBeVisible();
-      await page.keyboard.press('Escape');
-      await expect(knopf).toHaveAttribute('aria-expanded', 'false');
-      await expect(knopf).toBeFocused();
-    });
-  }
-});
+        await mehr.click();
+        await expect(mehr).toHaveAttribute('aria-expanded', 'true');
+        const csv = leiste.getByRole('button', { name: m.Export.csvButton, exact: true });
+        await expect(csv).toBeVisible();
+        await expect(fit).toBeVisible();
+        await csv.focus();
+        await page.keyboard.press('Escape');
+        await expect(mehr).toHaveAttribute('aria-expanded', 'false');
+        await expect(mehr).toBeFocused();
+
+        const legende = page.getByRole('complementary', { name: m.Legend.headingTop, exact: true });
+        const knopf = legende.getByRole('button', { name: m.Legend.toggle, exact: true });
+        await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+        await expect(legende.getByRole('heading', { name: m.Legend.headingUnits, exact: true })).toBeHidden();
+        await knopf.click();
+        await expect(knopf).toHaveAttribute('aria-expanded', 'true');
+        await expect(legende.getByRole('heading', { name: m.Legend.headingUnits, exact: true })).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(knopf).toHaveAttribute('aria-expanded', 'false');
+        await expect(knopf).toBeFocused();
+      });
+    }
+  });
+}
