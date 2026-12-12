@@ -696,7 +696,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-10-11"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 2,
@@ -733,7 +733,7 @@
       "rechtsgrundlagen": 3,
       "abruf": {
         "aeltester": "2026-06-10",
-        "juengster": "2026-10-11"
+        "juengster": "2026-11-27"
       },
       "herkunft": {
         "art": "gemischt",
