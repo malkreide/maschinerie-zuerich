@@ -1093,7 +1093,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-22"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 3,
@@ -1113,7 +1113,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-22"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 5,
@@ -1133,7 +1133,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-10-05"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 7,
@@ -1143,7 +1143,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-10-05"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 8,
@@ -1190,7 +1190,7 @@
       "rechtsgrundlagen": 3,
       "abruf": {
         "aeltester": "2026-10-05",
-        "juengster": "2026-11-22"
+        "juengster": "2026-11-27"
       },
       "herkunft": {
         "art": "gemischt",

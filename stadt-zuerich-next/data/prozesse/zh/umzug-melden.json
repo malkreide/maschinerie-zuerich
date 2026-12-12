@@ -41,7 +41,7 @@
     }
   ],
   "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
-  "retrieved_at": "2026-06-06",
+  "retrieved_at": "2026-11-27",
   "disclaimer_key": "Prozesse.disclaimer",
   "references": [
     {
@@ -70,7 +70,7 @@
       "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
       "source_quote": "Den Zuzug nach Zürich müssen Sie innerhalb von 14 Tagen beim Personenmeldeamt melden.",
       "status": "verifiziert",
-      "retrieved_at": "2026-11-22"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 3,
@@ -98,7 +98,7 @@
       "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/umzug.html",
       "source_quote": "Die Meldung Ihres Wohnungswechsels muss innerhalb von 14 Tagen nach dem Einzug erfolgen.",
       "status": "verifiziert",
-      "retrieved_at": "2026-11-22"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 5,
@@ -126,7 +126,7 @@
       "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/wegzug.html",
       "source_quote": "Melden Sie Ihren Wegzug innert 14 Tagen nach Ihrem Auszug.",
       "status": "verifiziert",
-      "retrieved_at": "2026-10-05"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 7,
@@ -140,7 +140,7 @@
       "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/wegzug.html",
       "source_quote": "Die Meldung ist frühestens 30 Tage vor dem geplanten Wegzug möglich.",
       "status": "verifiziert",
-      "retrieved_at": "2026-10-05"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 8,
