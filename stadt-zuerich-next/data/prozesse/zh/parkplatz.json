@@ -20,7 +20,7 @@
   },
   "target_audience": "bevoelkerung",
   "source_url": "https://www.stadt-zuerich.ch/de/mobilitaet/parkieren/parkbewilligungen.html",
-  "retrieved_at": "2026-04-24",
+  "retrieved_at": "2026-11-27",
   "disclaimer_key": "Prozesse.disclaimer",
   "references": [
     {
@@ -35,7 +35,7 @@
       "source_url": "https://www.stadt-zuerich.ch/de/mobilitaet/parkieren/parkbewilligungen/anwohnerparkkarte.html",
       "source_quote": "Gebühr: 300 Franken pro Kalenderjahr",
       "status": "verifiziert",
-      "retrieved_at": "2026-10-11"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 2,
