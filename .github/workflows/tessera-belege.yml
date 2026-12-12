@@ -1,0 +1,77 @@
+name: tessera-Belege nachziehen
+
+# Hält das Belege-Aggregat (data/belege/<stadt>.json) auf tessera-Branches
+# synchron mit den Prozessdaten.
+#
+# Anlass (tessera-Pilot, maschinerie-zuerich#404–#411): Jeder Abgleich-PR von
+# tessera frischt retrieved_at in data/prozesse/ auf. Das Aggregat leitet sich
+# daraus ab; ohne neu erzeugtes Aggregat wird das Drift-Gate check:belege
+# (ci.yml) rot. tessera baut im Ziel-Repo nichts. Und weil alle tessera-PRs
+# dasselbe Aggregat halten, musste nach jedem Merge jeder weitere PR von Hand
+# nachgezogen werden (main verlangt aktuelle Branches).
+#
+# Was der Lauf tut (scripts/tessera-belege-nachziehen.sh):
+#   • bei einem PR von einem tessera/*-Branch dieses Repos: main nachziehen,
+#     npm run build:belege, Ergebnis committen und auf den PR-Branch pushen;
+#   • nach jedem Push auf main mit Prozess- oder Belege-Daten: dasselbe für
+#     alle offenen tessera/*-PRs. Ein Merge-Konflikt NUR im Aggregat wird durch
+#     Neu-Erzeugen aufgelöst; jeder andere Konflikt bleibt unberührt.
+# Angefasst werden nur Branches, die ausschliesslich data/prozesse/** und
+# data/belege/** ändern. Nie main, nie ein Merge — das bleibt beim Menschen.
+#
+# Token: Ist das Secret TESSERA_BELEGE_TOKEN gesetzt (fine-grained Token oder
+# GitHub-App, nur dieses Repo, Contents + Pull requests: write), startet die
+# CI auf dem nachgezogenen Commit automatisch. Ohne Secret nutzt der Lauf das
+# Standard-Token; dafür startet GitHub keine CI, und ein Kommentar im PR sagt,
+# wie man die Pflicht-Checks auslöst (PR schliessen und wieder öffnen) —
+# gleiches Muster wie link-rot.yml.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+    paths:
+      - 'stadt-zuerich-next/data/prozesse/**'
+      - 'stadt-zuerich-next/data/belege/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Nie zwei Läufe gleichzeitig: sie würden dieselben Branches pushen.
+concurrency:
+  group: tessera-belege
+  cancel-in-progress: false
+
+jobs:
+  nachziehen:
+    name: Belege-Aggregat auf tessera-Branches nachziehen
+    if: >-
+      github.event_name != 'pull_request' ||
+      (startsWith(github.head_ref, 'tessera/') &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.TESSERA_BELEGE_TOKEN || github.token }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.14.0
+      - name: Branches nachziehen
+        env:
+          GH_TOKEN: ${{ secrets.TESSERA_BELEGE_TOKEN || github.token }}
+          EIGENES_TOKEN: ${{ secrets.TESSERA_BELEGE_TOKEN != '' }}
+          EREIGNIS: ${{ github.event_name }}
+          PR_BRANCH: ${{ github.head_ref }}
+          REPO: ${{ github.repository }}
+          NO_COLOR: '1'
+        # Das Skript wechselt Branches; darum läuft eine Kopie ausserhalb des
+        # Arbeitsverzeichnisses (sonst änderte sich die Datei während des Laufs).
+        run: |
+          cp stadt-zuerich-next/scripts/tessera-belege-nachziehen.sh "$RUNNER_TEMP/"
+          bash "$RUNNER_TEMP/tessera-belege-nachziehen.sh"

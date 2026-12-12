@@ -81,6 +81,13 @@ Zwei Arten, am Titel erkennbar:
   übernehmen oder verwerfen. `meta.herkunft` bleibt unverändert, kein Label
   `quelle:tessera`; wer Vorschläge übernimmt, führt die Herkunft nach.
 
+Beide Arten ändern Prozessdaten, aus denen sich das Belege-Aggregat
+(`data/belege/<stadt>.json`) ableitet. `.github/workflows/tessera-belege.yml`
+erzeugt es auf `tessera/*`-Branches automatisch neu und zieht offene
+tessera-PRs nach jedem Merge auf `main` nach. Ohne das Secret
+`TESSERA_BELEGE_TOKEN` startet die CI auf diesem Commit nicht von selbst: PR
+einmal schliessen und wieder öffnen. Gemergt wird weiterhin nur von Hand.
+
 ## Hochrisiko-Rechtsfälle (erhöhter Review)
 
 `baugesuch` (Baubewilligung), `sozialhilfe`, `veranstaltung` sind als reviewte
