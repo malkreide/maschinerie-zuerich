@@ -1024,7 +1024,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-06-21"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 4,
@@ -1061,7 +1061,7 @@
       "rechtsgrundlagen": 3,
       "abruf": {
         "aeltester": "2026-06-21",
-        "juengster": "2026-10-11"
+        "juengster": "2026-11-27"
       },
       "herkunft": {
         "art": "redaktion",
