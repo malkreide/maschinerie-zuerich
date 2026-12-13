@@ -1123,7 +1123,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-10-11"
+          "retrieved_at": "2026-11-27"
         },
         {
           "reference_id": 6,
@@ -1174,12 +1174,52 @@
           "ebene": "stadt",
           "gesetzesfassung": false,
           "retrieved_at": "2026-11-22"
+        },
+        {
+          "reference_id": 11,
+          "status": "verifiziert",
+          "mitZitat": true,
+          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
+          "host": "www.stadt-zuerich.ch",
+          "ebene": "stadt",
+          "gesetzesfassung": false,
+          "retrieved_at": "2026-11-27"
+        },
+        {
+          "reference_id": 12,
+          "status": "verifiziert",
+          "mitZitat": true,
+          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
+          "host": "www.stadt-zuerich.ch",
+          "ebene": "stadt",
+          "gesetzesfassung": false,
+          "retrieved_at": "2026-11-27"
+        },
+        {
+          "reference_id": 13,
+          "status": "verifiziert",
+          "mitZitat": true,
+          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
+          "host": "www.stadt-zuerich.ch",
+          "ebene": "stadt",
+          "gesetzesfassung": false,
+          "retrieved_at": "2026-11-27"
+        },
+        {
+          "reference_id": 14,
+          "status": "verifiziert",
+          "mitZitat": true,
+          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/umzug.html",
+          "host": "www.stadt-zuerich.ch",
+          "ebene": "stadt",
+          "gesetzesfassung": false,
+          "retrieved_at": "2026-11-27"
         }
       ],
       "summe": {
-        "referenzen": 10,
-        "verifiziert": 10,
-        "mitZitat": 10,
+        "referenzen": 14,
+        "verifiziert": 14,
+        "mitZitat": 14,
         "unverifiziert": 0
       },
       "bewertungsBelege": {
@@ -1195,7 +1235,8 @@
       "herkunft": {
         "art": "gemischt",
         "tessera_prs": [
-          156
+          156,
+          410
         ],
         "geprueft_am": null
       }
@@ -1313,12 +1354,12 @@
   ],
   "summary": {
     "prozesse": 17,
-    "referenzen": 80,
-    "verifiziert": 80,
-    "mitZitat": 80,
+    "referenzen": 84,
+    "verifiziert": 84,
+    "mitZitat": 84,
     "hochrisiko": 3,
     "nachEbene": {
-      "stadt": 66,
+      "stadt": 70,
       "kanton": 8,
       "bund": 6,
       "andere": 0

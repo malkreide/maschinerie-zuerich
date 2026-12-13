@@ -110,9 +110,9 @@
         "ls": "Wann Sie den Umzug frühestens melden können"
       },
       "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/umzug.html",
-      "source_quote": "Den Wohnungswechsel können Sie uns frühestens 30 Tage vor dem Einzug online melden.",
+      "source_quote": "Sie können Ihren Wohnungswechsel frühestens 30 Tage vor dem Einzug online melden.",
       "status": "verifiziert",
-      "retrieved_at": "2026-10-11"
+      "retrieved_at": "2026-11-27"
     },
     {
       "reference_id": 6,
@@ -183,6 +183,62 @@
       "source_quote": "Den Zuzug in die Stadt Zürich müssen Sie innerhalb von 14 Tagen beim Personenmeldeamt melden.",
       "status": "verifiziert",
       "retrieved_at": "2026-11-22"
+    },
+    {
+      "reference_id": 11,
+      "label": {
+        "de": "Anmeldegebühr beim Zuzug aus dem Ausland (pro erwachsene Person)",
+        "en": "Registration fee when moving from abroad (per adult)",
+        "fr": "Émolument d’annonce en cas d’arrivée de l’étranger (par personne adulte)",
+        "it": "Emolumento di annuncio per chi arriva dall’estero (per persona adulta)",
+        "ls": "Was die Anmeldung kostet, wenn Sie aus einem anderen Land kommen"
+      },
+      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
+      "source_quote": "Fr. 40.– Anmeldegebühr pro erwachsene Person",
+      "status": "verifiziert",
+      "retrieved_at": "2026-11-27"
+    },
+    {
+      "reference_id": 12,
+      "label": {
+        "de": "Gebühren des Migrationsamts beim Zuzug: Staatsangehörige aus EU/EFTA",
+        "en": "Migration office fees when moving in: EU/EFTA nationals",
+        "fr": "Émoluments de l’office des migrations à l’arrivée : ressortissant-e-s UE/AELE",
+        "it": "Emolumenti dell’ufficio della migrazione all’arrivo: cittadini UE/AELS",
+        "ls": "Was das Migrationsamt kostet: Menschen aus der EU oder EFTA"
+      },
+      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
+      "source_quote": "EU/EFTA Fr. 72.-- bis Fr. 127.-- ab Fr. 37.--",
+      "status": "verifiziert",
+      "retrieved_at": "2026-11-27"
+    },
+    {
+      "reference_id": 13,
+      "label": {
+        "de": "Gebühren des Migrationsamts beim Zuzug: Staatsangehörige aus Drittstaaten",
+        "en": "Migration office fees when moving in: third-country nationals",
+        "fr": "Émoluments de l’office des migrations à l’arrivée : ressortissant-e-s d’États tiers",
+        "it": "Emolumenti dell’ufficio della migrazione all’arrivo: cittadini di Stati terzi",
+        "ls": "Was das Migrationsamt kostet: Menschen aus anderen Ländern"
+      },
+      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
+      "source_quote": "Drittstaaten Fr. 124.-- bis Fr. 144.-- Fr. 69.-- bis Fr. 89.--",
+      "status": "verifiziert",
+      "retrieved_at": "2026-11-27"
+    },
+    {
+      "reference_id": 14,
+      "label": {
+        "de": "Gebühren des Migrationsamts beim Wohnungswechsel (ausländische Staatsangehörige)",
+        "en": "Migration office fees for a change of address (foreign nationals)",
+        "fr": "Émoluments de l’office des migrations en cas de changement d’adresse (ressortissant-e-s étrangers)",
+        "it": "Emolumenti dell’ufficio della migrazione in caso di cambio di indirizzo (cittadini stranieri)",
+        "ls": "Was das Migrationsamt beim Umzug in der Stadt kostet"
+      },
+      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/umzug.html",
+      "source_quote": "Fr. 30.-- (Kartenzahlung bevorzugt)",
+      "status": "verifiziert",
+      "retrieved_at": "2026-11-27"
     }
   ],
   "actors": [
@@ -512,7 +568,8 @@
         4,
         10,
         2,
-        3
+        3,
+        11
       ]
     },
     {
@@ -636,7 +693,10 @@
       "reference_ids": [
         1,
         4,
-        10
+        10,
+        12,
+        13,
+        14
       ]
     },
     {
@@ -1109,13 +1169,14 @@
   },
   "meta": {
     "erstellt": "2026-06-06",
-    "aktualisiert": "2026-11-30",
+    "aktualisiert": "2026-12-13",
     "maintainer": "malkreide",
     "lizenz": "CC-BY-4.0",
     "herkunft": {
       "art": "gemischt",
       "tessera_prs": [
-        156
+        156,
+        410
       ]
     }
   }
