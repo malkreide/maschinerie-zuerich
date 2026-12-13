@@ -20,6 +20,13 @@ import ls from '../messages/ls.json' with { type: 'json' };
 // von #366) nur ab, wenn sonst ein Knoten verdeckt wäre: Dann wird der Ring
 // etwas kleiner und bleibt waagrecht mittig. Bei 1920 px Breite liegt nichts
 // im Weg, dort bleibt das Startbild unverändert.
+//
+// Sprachen: Der Graph ist in de, en, fr und it gleich (die Departementsnamen
+// bleiben als Eigennamen deutsch), nur die Bedienelemente sind je Sprache
+// verschieden gross. fr braucht davon am meisten Platz und wird bei 1366×768
+// und 1440×900 stärker eingepasst als de (gemessen 2026-12: Zoom 1,197 statt
+// 1,221 bzw. 1,364 statt 1,384). ls hat einen eigenen Graphen mit grösserer
+// Schrift. Darum de, fr und ls.
 
 type Box = { name: string; x1: number; y1: number; x2: number; y2: number };
 type M = typeof de;
@@ -139,7 +146,7 @@ async function bedienelemente(page: Page, m: M): Promise<Box[]> {
   }, { legende: m.Legend.headingTop, budget: m.BudgetSummary.ariaLabel });
 }
 
-for (const [locale, m] of Object.entries({ de, ls })) {
+for (const [locale, m] of Object.entries({ de, fr, ls })) {
   for (const [width, height] of [...KLEIN, ...BREIT]) {
     test.describe(`Organigramm ${width}×${height} /${locale}`, () => {
       test.use({ viewport: { width, height } });
