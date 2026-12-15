@@ -80,3 +80,52 @@ test('Validierung: Begründung, Pfad und Übergang sind Pflicht', () => {
   assert.equal(fehler.length, 3);
   assert.ok(validiereAusnahmen({}).length > 0);
 });
+
+// --- Entfernte References (entfernte_references) ----------------------------
+// Die Quelle nennt einen belegten Wert nicht mehr: die Reference wird ganz
+// entfernt. Das gibt nur ein Eintrag frei, der genau ihre IDs listet.
+
+const entfernung = {
+  datei: DATEI,
+  abdeckung: { de: { von: 49, auf: 48 }, ls: { von: 49, auf: 48 } },
+  begruendung: 'Gebührentabelle steht nicht mehr auf der Quellseite',
+  entfernte_references: [13, 12],
+};
+
+test('entfernte References mit exakt erfassten IDs werden freigegeben', () => {
+  const b = befund({ quoteCountLoss: { base: 14, head: 12 }, removedQuoteIds: [12, 13] });
+  assert.equal(passendeAusnahme(DATEI, b, [entfernung]), entfernung);
+});
+
+test('entfernte Reference ohne Eintrag in entfernte_references greift nicht', () => {
+  const b = befund({ quoteCountLoss: { base: 14, head: 13 }, removedQuoteIds: [12] });
+  assert.equal(passendeAusnahme(DATEI, b, [ausnahme]), null);
+});
+
+test('andere oder zusätzliche entfernte Reference greift nicht', () => {
+  const andere = befund({ quoteCountLoss: { base: 14, head: 12 }, removedQuoteIds: [12, 14] });
+  assert.equal(passendeAusnahme(DATEI, andere, [entfernung]), null);
+  const mehr = befund({ quoteCountLoss: { base: 14, head: 11 }, removedQuoteIds: [12, 13, 14] });
+  assert.equal(passendeAusnahme(DATEI, mehr, [entfernung]), null);
+});
+
+test('Eintrag mit entfernte_references ohne tatsächliche Entfernung greift nicht', () => {
+  assert.equal(passendeAusnahme(DATEI, befund(), [entfernung]), null);
+});
+
+test('geleertes Zitat (Beleg-Erosion) bleibt trotz entfernte_references gesperrt', () => {
+  const b = befund({
+    quoteLosses: [{ id: 12, was: 'x' }],
+    quoteCountLoss: { base: 14, head: 13 },
+    removedQuoteIds: [],
+  });
+  assert.equal(passendeAusnahme(DATEI, b, [entfernung]), null);
+});
+
+test('Validierung: entfernte_references nur als Liste verschiedener IDs', () => {
+  assert.deepEqual(validiereAusnahmen({ ausnahmen: [entfernung] }), []);
+  for (const falsch of [[], [0], [12, 12], ['12'], 12]) {
+    const fehler = validiereAusnahmen({ ausnahmen: [{ ...entfernung, entfernte_references: falsch }] });
+    assert.equal(fehler.length, 1, JSON.stringify(falsch));
+  }
+});

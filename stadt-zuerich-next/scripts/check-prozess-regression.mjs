@@ -30,8 +30,10 @@
 // Bewusste Reduktion gewünscht? Zwei Wege:
 //   • Geprüfte Ausnahme im Repo: config/regression-ausnahmen.json nennt Datei,
 //     Locale und exakten Übergang «von → auf» samt Begründung; der Eintrag
-//     läuft durch CODEOWNERS-Review. Deckt nur Abdeckungs-Verluste ab, nie
-//     Feld-Verluste oder Beleg-Erosion (Details: scripts/lib/regression-ausnahmen.mjs).
+//     läuft durch CODEOWNERS-Review. Deckt Abdeckungs-Verluste ab, nie
+//     Feld-Verluste oder Beleg-Erosion. Eine ganz entfernte Reference (die
+//     Quelle nennt den Wert nicht mehr) nur, wenn ihre reference_id in
+//     `entfernte_references` steht (Details: scripts/lib/regression-ausnahmen.mjs).
 //   • `ALLOW_PROZESS_SHRINK=1` setzt den Check lokal auf reine Warnung herab
 //     (in der CI bewusst nicht gesetzt).
 //
@@ -205,8 +207,11 @@ function compare(baseData, headData) {
   }
   const quoteCountLoss =
     headQuotes.size < baseQuotes.size ? { base: baseQuotes.size, head: headQuotes.size } : null;
+  // Ganz entfernte References mit Zitat (nicht nur geleert). Nur eine geprüfte
+  // Ausnahme mit genau diesen IDs (entfernte_references) gibt sie frei.
+  const removedQuoteIds = [...baseQuotes.keys()].filter((id) => !headRefIds.has(id));
 
-  return { fieldLosses, covLosses, baseCov, headCov, quoteLosses, quoteCountLoss };
+  return { fieldLosses, covLosses, baseCov, headCov, quoteLosses, quoteCountLoss, removedQuoteIds };
 }
 
 // Prozess-Dateien der BASIS-Version — via git ls-tree, nicht Working-Tree.
@@ -348,6 +353,9 @@ async function main() {
       console.log(col.yellow(`⚠ ${rel}: geprüfte Ausnahme${pr} — ${ausnahme.begruendung}`));
       for (const { loc, base, head } of covLosses) {
         console.log(col.dim(`    Abdeckung ${loc}: ${base} → ${head} (freigegeben)`));
+      }
+      if (befund.removedQuoteIds.length) {
+        console.log(col.dim(`    entfernte References: ${befund.removedQuoteIds.join(', ')} (freigegeben)`));
       }
       continue;
     }
