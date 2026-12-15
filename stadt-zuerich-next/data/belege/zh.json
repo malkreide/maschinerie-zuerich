@@ -1213,7 +1213,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
+          "retrieved_at": "2026-12-14"
         }
       ],
       "summe": {
@@ -1230,7 +1230,7 @@
       "rechtsgrundlagen": 3,
       "abruf": {
         "aeltester": "2026-10-05",
-        "juengster": "2026-11-27"
+        "juengster": "2026-12-14"
       },
       "herkunft": {
         "art": "gemischt",
