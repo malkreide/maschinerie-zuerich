@@ -199,34 +199,6 @@
       "retrieved_at": "2026-11-27"
     },
     {
-      "reference_id": 12,
-      "label": {
-        "de": "Gebühren des Migrationsamts beim Zuzug: Staatsangehörige aus EU/EFTA",
-        "en": "Migration office fees when moving in: EU/EFTA nationals",
-        "fr": "Émoluments de l’office des migrations à l’arrivée : ressortissant-e-s UE/AELE",
-        "it": "Emolumenti dell’ufficio della migrazione all’arrivo: cittadini UE/AELS",
-        "ls": "Was das Migrationsamt kostet: Menschen aus der EU oder EFTA"
-      },
-      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
-      "source_quote": "EU/EFTA Fr. 72.-- bis Fr. 127.-- ab Fr. 37.--",
-      "status": "verifiziert",
-      "retrieved_at": "2026-11-27"
-    },
-    {
-      "reference_id": 13,
-      "label": {
-        "de": "Gebühren des Migrationsamts beim Zuzug: Staatsangehörige aus Drittstaaten",
-        "en": "Migration office fees when moving in: third-country nationals",
-        "fr": "Émoluments de l’office des migrations à l’arrivée : ressortissant-e-s d’États tiers",
-        "it": "Emolumenti dell’ufficio della migrazione all’arrivo: cittadini di Stati terzi",
-        "ls": "Was das Migrationsamt kostet: Menschen aus anderen Ländern"
-      },
-      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
-      "source_quote": "Drittstaaten Fr. 124.-- bis Fr. 144.-- Fr. 69.-- bis Fr. 89.--",
-      "status": "verifiziert",
-      "retrieved_at": "2026-11-27"
-    },
-    {
       "reference_id": 14,
       "label": {
         "de": "Gebühren des Migrationsamts beim Wohnungswechsel (ausländische Staatsangehörige)",
@@ -694,8 +666,6 @@
         1,
         4,
         10,
-        12,
-        13,
         14
       ]
     },

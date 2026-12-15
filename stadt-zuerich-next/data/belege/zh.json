@@ -1186,26 +1186,6 @@
           "retrieved_at": "2026-11-27"
         },
         {
-          "reference_id": 12,
-          "status": "verifiziert",
-          "mitZitat": true,
-          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
-          "host": "www.stadt-zuerich.ch",
-          "ebene": "stadt",
-          "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
-        },
-        {
-          "reference_id": 13,
-          "status": "verifiziert",
-          "mitZitat": true,
-          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/einwohner-services/umziehen-melden/zuzug.html",
-          "host": "www.stadt-zuerich.ch",
-          "ebene": "stadt",
-          "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
-        },
-        {
           "reference_id": 14,
           "status": "verifiziert",
           "mitZitat": true,
@@ -1217,9 +1197,9 @@
         }
       ],
       "summe": {
-        "referenzen": 14,
-        "verifiziert": 14,
-        "mitZitat": 14,
+        "referenzen": 12,
+        "verifiziert": 12,
+        "mitZitat": 12,
         "unverifiziert": 0
       },
       "bewertungsBelege": {
@@ -1354,12 +1334,12 @@
   ],
   "summary": {
     "prozesse": 17,
-    "referenzen": 84,
-    "verifiziert": 84,
-    "mitZitat": 84,
+    "referenzen": 82,
+    "verifiziert": 82,
+    "mitZitat": 82,
     "hochrisiko": 3,
     "nachEbene": {
-      "stadt": 70,
+      "stadt": 68,
       "kanton": 8,
       "bund": 6,
       "andere": 0
