@@ -59,6 +59,12 @@ Maschinerie.
   `stadt-zuerich-next/config/regression-ausnahmen.json` (Datei, Locale, exakter
   Übergang «von → auf», Begründung, PR) – CODEOWNERS-Review, deckt nie
   Feld-Verluste oder Beleg-Erosion ab. Keine Fülltexte, um die Zählung zu retten.
+- Nennt die Quelle einen belegten Wert nicht mehr (z.B. eine Gebührentabelle
+  entfällt), darf die veraltete Reference nicht «verifiziert» stehen bleiben.
+  Sie wird entfernt, und derselbe Ausnahme-Eintrag listet ihre ID(s) exakt in
+  `entfernte_references` – samt Beleg in der Begründung, dass die Quelle den
+  Wert nicht mehr führt. Ein Zitat leeren statt die Reference entfernen bleibt
+  Beleg-Erosion und wird nie freigegeben.
 - `npm run validate:prozesse`: Schema-/Vertrags-Validierung jeder Prozess-Datei.
 
 ## Eingehende tessera-PRs
