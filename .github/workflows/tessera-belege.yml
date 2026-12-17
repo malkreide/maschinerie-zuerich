@@ -48,8 +48,9 @@ permissions:
 # weitere wartende bricht den vorigen ab — bei fünf gleichzeitig geöffneten
 # tessera-PRs blieben so zwei ohne Aggregat (2026-12-17, #420/#421).
 # Treffen ein PR-Lauf und ein main-Lauf denselben Branch, scheitert der
-# spätere Push als non-fast-forward (kein Force-Push); der nächste Lauf holt
-# es nach.
+# spätere Push als non-fast-forward (kein Force-Push). Das Skript holt den
+# Branch dann frisch und baut neu auf (bis 3 Versuche), macht mit den übrigen
+# Branches weiter und lässt den Lauf erst am Ende fehlschlagen.
 concurrency:
   group: ${{ github.event_name == 'pull_request' && format('tessera-belege-pr-{0}', github.head_ref) || 'tessera-belege' }}
   cancel-in-progress: false
