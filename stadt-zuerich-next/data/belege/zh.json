@@ -1093,7 +1093,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
+          "retrieved_at": "2026-12-14"
         },
         {
           "reference_id": 3,
@@ -1113,7 +1113,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
+          "retrieved_at": "2026-12-14"
         },
         {
           "reference_id": 5,
@@ -1133,7 +1133,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
+          "retrieved_at": "2026-12-14"
         },
         {
           "reference_id": 7,
@@ -1143,7 +1143,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
+          "retrieved_at": "2026-12-14"
         },
         {
           "reference_id": 8,
@@ -1153,7 +1153,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-10-05"
+          "retrieved_at": "2026-12-14"
         },
         {
           "reference_id": 9,
@@ -1183,7 +1183,7 @@
           "host": "www.stadt-zuerich.ch",
           "ebene": "stadt",
           "gesetzesfassung": false,
-          "retrieved_at": "2026-11-27"
+          "retrieved_at": "2026-12-14"
         },
         {
           "reference_id": 14,
@@ -1209,7 +1209,7 @@
       "quellen": 5,
       "rechtsgrundlagen": 3,
       "abruf": {
-        "aeltester": "2026-10-05",
+        "aeltester": "2026-10-11",
         "juengster": "2026-12-14"
       },
       "herkunft": {
