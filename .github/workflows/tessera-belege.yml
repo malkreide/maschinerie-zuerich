@@ -40,9 +40,18 @@ permissions:
   contents: write
   pull-requests: write
 
-# Nie zwei Läufe gleichzeitig: sie würden dieselben Branches pushen.
+# Warteschlange: ein PR-Lauf fasst nur seinen eigenen Branch an und wartet
+# darum nur auf Läufe desselben Branches. Die Läufe nach einem Merge auf main
+# und der manuelle Start gehen über alle tessera-Branches und teilen sich eine
+# globale Gruppe. Eine einzige globale Gruppe für alles verdrängte Läufe:
+# GitHub hält je Gruppe nur einen laufenden und EINEN wartenden Lauf, jeder
+# weitere wartende bricht den vorigen ab — bei fünf gleichzeitig geöffneten
+# tessera-PRs blieben so zwei ohne Aggregat (2026-12-17, #420/#421).
+# Treffen ein PR-Lauf und ein main-Lauf denselben Branch, scheitert der
+# spätere Push als non-fast-forward (kein Force-Push); der nächste Lauf holt
+# es nach.
 concurrency:
-  group: tessera-belege
+  group: ${{ github.event_name == 'pull_request' && format('tessera-belege-pr-{0}', github.head_ref) || 'tessera-belege' }}
   cancel-in-progress: false
 
 jobs:
