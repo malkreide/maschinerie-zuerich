@@ -43,52 +43,82 @@ hinweis() {  # $1 = Branch — einmal pro PR, nur ohne eigenes Token
   local nr
   nr=$(gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$1" --jq '.[0].number // empty')
   [ -z "$nr" ] && return 0
-  if gh api "repos/$REPO/issues/$nr/comments?per_page=100" --jq '.[].body' | grep -qF "$MARKER"; then
+  if grep -qF "$MARKER" <<<"$(gh api "repos/$REPO/issues/$nr/comments?per_page=100" --jq '.[].body')"; then
     return 0
   fi
   gh api "repos/$REPO/issues/$nr/comments" -f body="$MARKER
 Das Belege-Aggregat wurde automatisch nachgezogen (\`.github/workflows/tessera-belege.yml\`). Mit dem Standard-Token startet GitHub für diesen Commit **keine CI**. Bitte den PR einmal schliessen und wieder öffnen, dann laufen die Pflicht-Checks. Mit dem Secret \`TESSERA_BELEGE_TOKEN\` entfällt dieser Schritt." >/dev/null
 }
 
+# Ein Push kann abgewiesen werden, wenn ein anderer Lauf (PR-Lauf und Lauf
+# nach main-Push haben getrennte Warteschlangen) denselben Branch gerade
+# nachgezogen hat. Dann den Branch frisch holen und neu aufbauen, höchstens
+# VERSUCHE Mal; scheitert es weiter, den Branch melden und mit den übrigen
+# weitermachen. Erst am Ende schlägt der Lauf fehl, damit kein Branch hinter
+# einem anderen liegen bleibt.
+VERSUCHE=3
+FEHLGESCHLAGEN=()
+
 for BR in $BRANCHES; do
   echo "== $BR =="
-  git fetch --no-tags -q origin main "$BR"
-  git switch -q -C "$BR" "origin/$BR"
-
-  GEAENDERT=$(git diff --name-only origin/main...HEAD)
-  if [ -z "$GEAENDERT" ] || grep -qvE "$ERLAUBT" <<<"$GEAENDERT"; then
-    echo "Übersprungen: Branch ändert nicht nur Prozess-/Belege-Daten."
-    continue
-  fi
-
-  if ! git merge -q --no-edit origin/main; then
-    KONFLIKTE=$(git diff --name-only --diff-filter=U)
-    if grep -qvE "$AGGREGAT" <<<"$KONFLIKTE"; then
-      git merge --abort
-      echo "::warning::$BR: Merge-Konflikt ausserhalb des Belege-Aggregats — nicht angefasst."
-      continue
+  versuch=1
+  while :; do
+    if ! git fetch --no-tags -q origin main "$BR"; then
+      echo "::warning::$BR: nicht abrufbar (PR inzwischen gemergt oder Branch gelöscht?) — übersprungen."
+      continue 2
     fi
-    # Konflikt nur im Aggregat: Stand von main nehmen, gleich danach neu erzeugen.
-    while IFS= read -r f; do git checkout --theirs -- "$f"; git add -- "$f"; done <<<"$KONFLIKTE"
-    git commit -q --no-edit
-  fi
+    git switch -q -C "$BR" "origin/$BR"
 
-  (cd stadt-zuerich-next && node --experimental-strip-types scripts/build-belege.mjs)
-  if ! git diff --quiet; then
-    ANDERE=$(git diff --name-only | grep -vE "$AGGREGAT" || true)
-    if [ -n "$ANDERE" ]; then
-      echo "::error::$BR: build:belege änderte unerwartete Dateien: $ANDERE"
-      exit 1
+    GEAENDERT=$(git diff --name-only origin/main...HEAD)
+    if [ -z "$GEAENDERT" ] || grep -qvE "$ERLAUBT" <<<"$GEAENDERT"; then
+      echo "Übersprungen: Branch ändert nicht nur Prozess-/Belege-Daten."
+      continue 2
     fi
-    git add stadt-zuerich-next/data/belege
-    git commit -q -m "chore(belege): Belege-Aggregat neu erzeugt (automatisch, tessera-belege.yml)"
-  fi
 
-  if [ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BR")" ]; then
-    git push -q origin "HEAD:refs/heads/$BR"
-    echo "Nachgezogen und gepusht."
-    hinweis "$BR"
-  else
-    echo "Aktuell, nichts zu tun."
-  fi
+    if ! git merge -q --no-edit origin/main; then
+      KONFLIKTE=$(git diff --name-only --diff-filter=U)
+      if grep -qvE "$AGGREGAT" <<<"$KONFLIKTE"; then
+        git merge --abort
+        echo "::warning::$BR: Merge-Konflikt ausserhalb des Belege-Aggregats — nicht angefasst."
+        continue 2
+      fi
+      # Konflikt nur im Aggregat: Stand von main nehmen, gleich danach neu erzeugen.
+      while IFS= read -r f; do git checkout --theirs -- "$f"; git add -- "$f"; done <<<"$KONFLIKTE"
+      git commit -q --no-edit
+    fi
+
+    (cd stadt-zuerich-next && node --experimental-strip-types scripts/build-belege.mjs)
+    if ! git diff --quiet; then
+      ANDERE=$(git diff --name-only | grep -vE "$AGGREGAT" || true)
+      if [ -n "$ANDERE" ]; then
+        echo "::error::$BR: build:belege änderte unerwartete Dateien: $ANDERE"
+        exit 1
+      fi
+      git add stadt-zuerich-next/data/belege
+      git commit -q -m "chore(belege): Belege-Aggregat neu erzeugt (automatisch, tessera-belege.yml)"
+    fi
+
+    if [ "$(git rev-parse HEAD)" = "$(git rev-parse "origin/$BR")" ]; then
+      echo "Aktuell, nichts zu tun."
+      break
+    fi
+    if git push -q origin "HEAD:refs/heads/$BR"; then
+      echo "Nachgezogen und gepusht."
+      hinweis "$BR"
+      break
+    fi
+    if [ "$versuch" -ge "$VERSUCHE" ]; then
+      echo "::warning::$BR: Push nach $VERSUCHE Versuchen abgewiesen — Branch nicht nachgezogen."
+      FEHLGESCHLAGEN+=("$BR")
+      break
+    fi
+    echo "Push abgewiesen (Branch hat sich bewegt) — Versuch $((versuch + 1)) von $VERSUCHE."
+    versuch=$((versuch + 1))
+    sleep "$((versuch * 5))"
+  done
 done
+
+if [ "${#FEHLGESCHLAGEN[@]}" -gt 0 ]; then
+  echo "::error::Nicht nachgezogen: ${FEHLGESCHLAGEN[*]} — Workflow von Hand erneut starten («Run workflow»)."
+  exit 1
+fi

@@ -90,7 +90,10 @@ Zwei Arten, am Titel erkennbar:
 Beide Arten ändern Prozessdaten, aus denen sich das Belege-Aggregat
 (`data/belege/<stadt>.json`) ableitet. `.github/workflows/tessera-belege.yml`
 erzeugt es auf `tessera/*`-Branches automatisch neu und zieht offene
-tessera-PRs nach jedem Merge auf `main` nach. Ohne das Secret
+tessera-PRs nach jedem Merge auf `main` nach. PR-Läufe warten nur auf Läufe
+desselben Branches, damit gleichzeitig geöffnete tessera-PRs einander nicht
+verdrängen. Fehlt das Aggregat trotzdem (`check:belege` rot), den Workflow
+von Hand starten («Run workflow»): er zieht alle offenen tessera-PRs nach. Ohne das Secret
 `TESSERA_BELEGE_TOKEN` startet die CI auf diesem Commit nicht von selbst: PR
 einmal schliessen und wieder öffnen. Gemergt wird weiterhin nur von Hand.
 
