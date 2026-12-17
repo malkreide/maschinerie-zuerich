@@ -587,12 +587,32 @@
           "ebene": "stadt",
           "gesetzesfassung": false,
           "retrieved_at": "2026-11-23"
+        },
+        {
+          "reference_id": 18,
+          "status": "verifiziert",
+          "mitZitat": true,
+          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/jugend-und-familie/fruehe-kindheit/familienergaenzende-kinderbetreuung/faq.html",
+          "host": "www.stadt-zuerich.ch",
+          "ebene": "stadt",
+          "gesetzesfassung": false,
+          "retrieved_at": "2026-12-14"
+        },
+        {
+          "reference_id": 19,
+          "status": "verifiziert",
+          "mitZitat": true,
+          "url": "https://www.stadt-zuerich.ch/de/lebenslagen/jugend-und-familie/fruehe-kindheit/familienergaenzende-kinderbetreuung/faq.html",
+          "host": "www.stadt-zuerich.ch",
+          "ebene": "stadt",
+          "gesetzesfassung": false,
+          "retrieved_at": "2026-12-14"
         }
       ],
       "summe": {
-        "referenzen": 17,
-        "verifiziert": 17,
-        "mitZitat": 17,
+        "referenzen": 19,
+        "verifiziert": 19,
+        "mitZitat": 19,
         "unverifiziert": 0
       },
       "bewertungsBelege": {
@@ -608,7 +628,8 @@
       "herkunft": {
         "art": "gemischt",
         "tessera_prs": [
-          181
+          181,
+          423
         ],
         "geprueft_am": null
       }
@@ -1334,12 +1355,12 @@
   ],
   "summary": {
     "prozesse": 17,
-    "referenzen": 82,
-    "verifiziert": 82,
-    "mitZitat": 82,
+    "referenzen": 84,
+    "verifiziert": 84,
+    "mitZitat": 84,
     "hochrisiko": 3,
     "nachEbene": {
-      "stadt": 68,
+      "stadt": 70,
       "kanton": 8,
       "bund": 6,
       "andere": 0

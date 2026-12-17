@@ -260,6 +260,34 @@
       "source_quote": "innerhalb von 30 Tagen nach Zustellung der neuen Festlegung",
       "status": "verifiziert",
       "retrieved_at": "2026-11-23"
+    },
+    {
+      "reference_id": 18,
+      "label": {
+        "de": "Minimalbeitrag der Eltern pro Betreuungstag und Woche",
+        "en": "Minimum parental contribution per weekly care day",
+        "fr": "Contribution minimale des parents par jour de garde hebdomadaire",
+        "it": "Contributo minimo dei genitori per giorno di custodia settimanale",
+        "ls": "Wie viel Sie mindestens selbst bezahlen"
+      },
+      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/jugend-und-familie/fruehe-kindheit/familienergaenzende-kinderbetreuung/faq.html",
+      "source_quote": "Es gibt einen Minimalbeitrag von 48 Franken im Monat für einen Betreuungstag pro Woche. Für 5 Betreuungstage pro Woche sind es 240 Franken im Monat.",
+      "status": "verifiziert",
+      "retrieved_at": "2026-12-14"
+    },
+    {
+      "reference_id": 19,
+      "label": {
+        "de": "Höchstens anrechenbares Pensum pro Person beim Betreuungsumfang (SBU)",
+        "en": "Maximum workload counted per person for the care volume (SBU)",
+        "fr": "Taux d'activité maximal pris en compte par personne pour l'ampleur de garde (SBU)",
+        "it": "Grado di occupazione massimo computabile per persona per l'entità di custodia (SBU)",
+        "ls": "Wie viel Arbeit pro Person für die Betreuungs-Tage zählt"
+      },
+      "source_url": "https://www.stadt-zuerich.ch/de/lebenslagen/jugend-und-familie/fruehe-kindheit/familienergaenzende-kinderbetreuung/faq.html",
+      "source_quote": "Pro Person können mehrere Beschäftigungen angegeben werden, wobei maximal ein Pensum von 100 % angerechnet wird.",
+      "status": "verifiziert",
+      "retrieved_at": "2026-12-14"
     }
   ],
   "actors": [
@@ -530,7 +558,8 @@
         "ls": "Manchmal zahlt die Stadt weniger Tage als vorher. Oder sie zahlt nicht mehr Tage, obwohl Sie das beantragt haben. Dann müssen Sie den Kita-Platz vielleicht kürzen. Dafür gibt es meistens eine Kündigungs-Frist. Bis zum Ende dieser Frist kann das Sozial-Departement die Kosten bezahlen."
       },
       "reference_ids": [
-        13
+        13,
+        19
       ]
     },
     {
@@ -755,7 +784,8 @@
       "source_id": "q-stz-kitafin",
       "reference_ids": [
         11,
-        4
+        4,
+        18
       ]
     },
     {
@@ -985,13 +1015,14 @@
   },
   "meta": {
     "erstellt": "2026-06-06",
-    "aktualisiert": "2026-11-23",
+    "aktualisiert": "2026-12-17",
     "maintainer": "malkreide",
     "lizenz": "CC-BY-4.0",
     "herkunft": {
       "art": "gemischt",
       "tessera_prs": [
-        181
+        181,
+        423
       ]
     }
   },
